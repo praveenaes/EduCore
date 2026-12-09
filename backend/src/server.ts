@@ -12,6 +12,7 @@ import { globalErrorHandler } from "@/presentation/middleware/globalErrorHandler
 import { container } from "@/config/di/container";
 import { TYPES } from "@/config/di/types";
 import { IAuthService } from "@/application/ports/services/IAuthService";
+import { IChatMessageRepository } from "@/domain/repositories/IChatMessageRepository";
 import { SocketNotificationService } from "@/infra/services/SocketNotificationService";
 import { SocketChatService } from "@/infra/services/SocketChatService";
 
@@ -108,6 +109,17 @@ io.on("connection", (socket) => {
         userId,
         isTyping: data.isTyping
       });
+    }
+  });
+
+  socket.on("chat:mark_read", async (groupId: string) => {
+    if (groupId && userId) {
+      try {
+        const messageRepo = container.get<IChatMessageRepository>(TYPES.ChatMessageRepository);
+        await messageRepo.markAsReadByGroup(groupId, userId);
+      } catch (err) {
+        logger.warn(`Failed to mark group ${groupId} read for user ${userId}:`, { err });
+      }
     }
   });
 });

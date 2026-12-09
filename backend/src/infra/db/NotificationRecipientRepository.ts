@@ -30,6 +30,14 @@ export class NotificationRecipientRepository
   protected readonly _model = NotificationRecipientModel;
   protected readonly _mapper = NotificationRecipientMapper;
 
+ //saves all recipient inbox records for a notification
+
+ //NotificationRecipientModel has a unique compound index 
+ //With ordered: true (default), if one insert hits a duplicate error,
+ //  MongoDB stops and skips everything after it.
+
+ //With ordered: false, MongoDB skips any failing item and keeps inserting 
+ // all remaining recipients.
   async bulkCreate(recipients: NotificationRecipient[]): Promise<NotificationRecipient[]> {
     if (!recipients.length) return [];
 
@@ -155,6 +163,15 @@ export class NotificationRecipientRepository
     return result.modifiedCount;
   }
 
+// Inbox tracking: Each person needs their own NotificationRecipient document 
+// (notificationId + userId) to track PENDING vs READ.
+// Real-time Socket.IO delivery: Each connected user joins a personal socket room named
+//  user:<userId>, so Socket.IO needs those exact userIds to push 'new_notification' live.
+
+// here having a large separate group of audience according to their batch,course,all.
+// . So even if whatever group it is, we are finding the exact IDs of that specific audience. 
+
+
   async resolveRecipientIds(
     targetType: NotificationTargetType,
     targetIds: string[],
@@ -162,7 +179,14 @@ export class NotificationRecipientRepository
   ): Promise<string[]> {
     const userIdsSet = new Set<string>();
 
-    if (targetType === NotificationTargetType.ALL) {
+    if (targetType === NotificationTargetType.ADMIN) {
+      const admins = await UserModel.find({
+        role: UserRole.ADMIN,
+        isDeleted: { $ne: true },
+        isActive: { $ne: false },
+      }).select('_id');
+      admins.forEach((admin) => userIdsSet.add(admin._id.toString()));
+    } else if (targetType === NotificationTargetType.ALL) {
       const recipients = await UserModel.find({
         role: { $in: [UserRole.TEACHER, UserRole.STUDENT] },
       }).select('_id');
@@ -200,7 +224,7 @@ export class NotificationRecipientRepository
     if (authorId) {
       userIdsSet.delete(authorId.toString());
     }
-
+    // {} -> []
     return Array.from(userIdsSet);
   }
 }

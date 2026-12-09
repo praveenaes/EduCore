@@ -2,15 +2,22 @@ import { injectable, inject } from 'inversify';
 import { TYPES } from '@/config/di/types';
 import { IHomeworkRepository } from '@/domain/repositories/IHomeworkRepository';
 import { IStudentRepository } from '@/domain/repositories/IStudentRepository';
+import { ITeacherRepository } from '@/domain/repositories/ITeacherRepository';
 import { ISubmitHomeworkUseCase } from '@/application/ports/use-cases/homework/ISubmitHomeworkUseCase';
+import { ICreateNotificationUseCase } from '@/application/ports/use-cases/notifications/ICreateNotificationUseCase';
 import { SubmitHomeworkDTO } from '@/application/dto/homework/homeworkDtos';
+import { DeliveryChannel, NotificationTargetType } from '@/domain/enums/NotificationEnums';
 import { NotFoundError, BadRequestError } from '@/shared/errors/AppError';
+import { logger } from '@/infra/logger/logger';
 
 @injectable()
 export class SubmitHomework implements ISubmitHomeworkUseCase {
   constructor(
     @inject(TYPES.HomeworkRepository) private _homeworkRepo: IHomeworkRepository,
-    @inject(TYPES.StudentRepository) private _studentRepo: IStudentRepository
+    @inject(TYPES.StudentRepository) private _studentRepo: IStudentRepository,
+    @inject(TYPES.TeacherRepository) private _teacherRepo: ITeacherRepository,
+    @inject(TYPES.CreateNotificationUseCase)
+    private _createNotificationUseCase: ICreateNotificationUseCase
   ) {}
 
   async execute(dto: SubmitHomeworkDTO): Promise<void> {
@@ -52,6 +59,8 @@ export class SubmitHomework implements ISubmitHomeworkUseCase {
       throw new BadRequestError('Deadline is over');
     }
 
+    const isResubmission = submission.status === 'redo';
+
     await this._homeworkRepo.updateSubmission(homework.id!, student.id!, {
       status: 'submitted',
       submittedAt: new Date(),
@@ -62,5 +71,29 @@ export class SubmitHomework implements ISubmitHomeworkUseCase {
         fileSize: a.fileSize,
       })),
     });
+
+    const teacher = await this._teacherRepo.findById(homework.assignedBy);
+    const studentName = `${student.firstName || ''} ${student.lastName || ''}`.trim() || 'A student';
+    const batchLabel = homework.batchName ? ` (${homework.batchName})` : '';
+
+    if (teacher?.userId) {
+      try {
+        await this._createNotificationUseCase.execute({
+          title: isResubmission ? 'Homework Resubmitted' : 'Homework Submitted',
+          message: `${studentName}${batchLabel} ${isResubmission ? 'resubmitted' : 'submitted'} "${homework.title}".`,
+          deliveryChannel: DeliveryChannel.IN_APP,
+          targetType: NotificationTargetType.USER,
+          targetIds: [teacher.userId],
+          createdBy: dto.userId,
+          metadata: {
+            entityType: 'homework',
+            entityId: homework.id,
+            linkUrl: '/teacher/homework',
+          },
+        });
+      } catch (err) {
+        logger.error('Failed to send homework submission notification:', err);
+      }
+    }
   }
 }

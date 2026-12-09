@@ -10,6 +10,8 @@ export interface TeacherHomeworkFilters {
   teacherId: string;
   batchId?: string;
   search?: string;
+  sortBy?: string;
+  sortOrder?: 'asc' | 'desc';
 }
 
 export interface StudentHomeworkFilters {

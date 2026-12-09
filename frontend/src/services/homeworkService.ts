@@ -22,6 +22,8 @@ export const getTeacherHomeworksApi = (params?: {
   search?: string;
   batchId?: string;
   subjectId?: string;
+  sortBy?: string;
+  sortOrder?: 'asc' | 'desc';
 }) =>
   axiosInstance.get<TeacherHomeworkListResponse>(API_ROUTES.HOMEWORK.BASE, {
     params,

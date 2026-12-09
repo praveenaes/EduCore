@@ -10,7 +10,7 @@ import { Badge } from '../../components/Badge';
 import { getTeacherSubjectsApi } from '../../services/teacherService';
 import type { TeacherAssignedSubject } from '../../types/teacher';
 
-const PAGE_LIMIT = 10;
+const PAGE_LIMIT = 5;
 
 export const TeacherSubjectsPage: React.FC = () => {
   const [subjects, setSubjects] = useState<TeacherAssignedSubject[]>([]);
@@ -169,7 +169,7 @@ export const TeacherSubjectsPage: React.FC = () => {
       </div>
 
       {/* Pagination */}
-      {subjects.length > 0 && !isLoading && totalPages > 1 && (
+      {subjects.length > 0 && !isLoading && (
         <div className="mt-auto pt-6">
           <Pagination currentPage={page} totalPages={totalPages} onPageChange={setPage} />
         </div>

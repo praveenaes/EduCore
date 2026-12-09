@@ -49,12 +49,6 @@ export class Notification {
   get creatorName(): string | undefined { return this._props.creatorName; }
   get creatorRole(): string | undefined { return this._props.creatorRole; }
 
-  markDeleted(): void {
-    this._props.isDeleted = true;
-    this._props.isActive = false;
-    this._props.updatedAt = new Date();
-  }
-
   static createNew(props: {
     title: string;
     message: string;

@@ -9,6 +9,7 @@ export const API_ROUTES = {
     RESET_PASSWORD: "/auth/reset-password",
   },
   SETTINGS: {
+    PUBLIC: "/settings/public",
     ORGANIZATION: "/settings/organization",
     PROFILE: "/settings/profile",
     CHANGE_PASSWORD: "/settings/change-password",

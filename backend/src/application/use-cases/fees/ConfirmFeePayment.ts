@@ -2,13 +2,17 @@ import { injectable, inject } from 'inversify';
 import { TYPES } from '@/config/di/types';
 import { IFeeAssignmentRepository } from '@/domain/repositories/IFeeAssignmentRepository';
 import { IFeePaymentRepository } from '@/domain/repositories/IFeePaymentRepository';
+import { IStudentRepository } from '@/domain/repositories/IStudentRepository';
 import { IPaymentService } from '@/application/ports/services/IPaymentService';
 import { IConfirmFeePaymentUseCase } from '@/application/ports/use-cases/fees/IConfirmFeePaymentUseCase';
+import { ICreateNotificationUseCase } from '@/application/ports/use-cases/notifications/ICreateNotificationUseCase';
 import {
   ConfirmFeePaymentDTO,
   ConfirmFeePaymentResponseDTO,
 } from '@/application/dto/fees/feeDtos';
+import { DeliveryChannel, NotificationTargetType } from '@/domain/enums/NotificationEnums';
 import { BadRequestError, NotFoundError } from '@/shared/errors/AppError';
+import { logger } from '@/infra/logger/logger';
 
 @injectable()
 export class ConfirmFeePayment implements IConfirmFeePaymentUseCase {
@@ -18,7 +22,11 @@ export class ConfirmFeePayment implements IConfirmFeePaymentUseCase {
     @inject(TYPES.FeePaymentRepository)
     private _paymentRepo: IFeePaymentRepository,
     @inject(TYPES.PaymentService)
-    private _paymentService: IPaymentService
+    private _paymentService: IPaymentService,
+    @inject(TYPES.StudentRepository)
+    private _studentRepo: IStudentRepository,
+    @inject(TYPES.CreateNotificationUseCase)
+    private _createNotificationUseCase: ICreateNotificationUseCase
   ) {}
 
   async execute(dto: ConfirmFeePaymentDTO): Promise<ConfirmFeePaymentResponseDTO> {
@@ -103,6 +111,32 @@ export class ConfirmFeePayment implements IConfirmFeePaymentUseCase {
       await this._feeRepo.update(assignment.id, {
         status: 'completed',
       });
+    }
+
+    const student = await this._studentRepo.findById(payment.studentId);
+    const createdBy = student?.userId || assignment.userId;
+    const studentName = student
+      ? `${student.firstName} ${student.lastName}`.trim()
+      : 'A student';
+
+    if (createdBy) {
+      try {
+        await this._createNotificationUseCase.execute({
+          title: 'Fee Payment Received',
+          message: `${studentName} paid ₹${Number(payment.amount).toLocaleString('en-IN')} for ${assignment.title}.`,
+          deliveryChannel: DeliveryChannel.IN_APP,
+          targetType: NotificationTargetType.ADMIN,
+          targetIds: [],
+          createdBy,
+          metadata: {
+            entityType: 'fee',
+            entityId: assignment.id,
+            linkUrl: '/admin/fees',
+          },
+        });
+      } catch (err) {
+        logger.error('Failed to send fee payment notification to admins:', err);
+      }
     }
 
     return {

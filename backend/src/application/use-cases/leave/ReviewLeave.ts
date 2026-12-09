@@ -4,10 +4,16 @@ import { ITeacherRepository } from '@/domain/repositories/ITeacherRepository';
 import { IBatchRepository } from '@/domain/repositories/IBatchRepository';
 import { ILeaveRequestRepository } from '@/domain/repositories/ILeaveRequestRepository';
 import { IAttendanceRepository } from '@/domain/repositories/IAttendanceRepository';
+import { IStudentRepository } from '@/domain/repositories/IStudentRepository';
 import { Attendance } from '@/domain/entities/Attendance';
 import { IReviewLeaveUseCase } from '../../ports/use-cases/leave/IReviewLeaveUseCase';
+import { ICreateNotificationUseCase } from '@/application/ports/use-cases/notifications/ICreateNotificationUseCase';
 import { ReviewLeaveDTO, LeaveRequestDTO } from '../../dto/leave/leaveDtos';
+import { DeliveryChannel, NotificationTargetType } from '@/domain/enums/NotificationEnums';
 import { NotFoundError, ForbiddenError, BadRequestError } from '@/shared/errors/AppError';
+import { findLeaveOverlapConflict } from '@/shared/utils/leaveOverlap';
+import { logger } from '@/infra/logger/logger';
+import { formatLeaveDateRange } from './leaveNotificationHelper';
 
 @injectable()
 export class ReviewLeave implements IReviewLeaveUseCase {
@@ -15,7 +21,10 @@ export class ReviewLeave implements IReviewLeaveUseCase {
     @inject(TYPES.TeacherRepository) private _teacherRepo: ITeacherRepository,
     @inject(TYPES.BatchRepository) private _batchRepo: IBatchRepository,
     @inject(TYPES.LeaveRequestRepository) private _leaveRepo: ILeaveRequestRepository,
-    @inject(TYPES.AttendanceRepository) private _attendanceRepo: IAttendanceRepository
+    @inject(TYPES.AttendanceRepository) private _attendanceRepo: IAttendanceRepository,
+    @inject(TYPES.StudentRepository) private _studentRepo: IStudentRepository,
+    @inject(TYPES.CreateNotificationUseCase)
+    private _createNotificationUseCase: ICreateNotificationUseCase
   ) {}
 
   async execute(dto: ReviewLeaveDTO): Promise<LeaveRequestDTO> {
@@ -40,7 +49,37 @@ export class ReviewLeave implements IReviewLeaveUseCase {
       throw new ForbiddenError('You are not authorized to review leave requests for this batch.');
     }
 
-    if (leave.rescheduleRequest && leave.rescheduleRequest.status === 'pending') {
+    if (dto.status === 'approved') {
+      const targetSlot =
+        leave.rescheduleRequest && leave.rescheduleRequest.status === 'pending'
+          ? {
+              startDate: leave.rescheduleRequest.startDate,
+              endDate: leave.rescheduleRequest.endDate,
+              isHalfDay: leave.rescheduleRequest.isHalfDay,
+              halfDaySession: leave.rescheduleRequest.halfDaySession,
+            }
+          : {
+              startDate: leave.startDate,
+              endDate: leave.endDate,
+              isHalfDay: leave.isHalfDay,
+              halfDaySession: leave.halfDaySession,
+            };
+
+      const studentLeaves = await this._leaveRepo.findByStudentId(leave.studentId);
+      const overlapError = findLeaveOverlapConflict(targetSlot, studentLeaves, {
+        excludeLeaveId: leave.id,
+        statusesToCheck: ['approved'],
+      });
+      if (overlapError) {
+        throw new BadRequestError(overlapError);
+      }
+    }
+
+    const isRescheduleReview = Boolean(
+      leave.rescheduleRequest && leave.rescheduleRequest.status === 'pending'
+    );
+
+    if (isRescheduleReview) {
       leave.reviewReschedule(dto.status, dto.remarks, teacher.id);
     } else if (leave.status === 'pending') {
       leave.review(dto.status, dto.remarks, teacher.id);
@@ -66,17 +105,41 @@ export class ReviewLeave implements IReviewLeaveUseCase {
         current.setUTCDate(current.getUTCDate() + 1);
       }
 
-      const attendanceRecords = dates.map((d) =>
-        Attendance.createNew({
+      // Look up existing attendance records for each date to avoid overwriting existing session statuses
+      const existingRecordsPerDate = await Promise.all(
+        dates.map((d) => this._attendanceRepo.findByBatchAndDate(updated.batchId, d))
+      );
+
+      const attendanceRecords = dates.map((d, index) => {
+        const studentExisting = existingRecordsPerDate[index]?.find(
+          (rec) => String(rec.studentId) === String(updated.studentId)
+        );
+
+        let firstHalf: 'present' | 'absent' = 'absent';
+        let secondHalf: 'present' | 'absent' = 'absent';
+
+        if (updated.isHalfDay) {
+          if (updated.halfDaySession === 'firstHalf') {
+            firstHalf = 'absent';
+            // Retain existing afternoon status (e.g. if afternoon leave was already approved)
+            secondHalf = studentExisting?.secondHalf ?? 'present';
+          } else if (updated.halfDaySession === 'secondHalf') {
+            // Retain existing morning status (e.g. if morning leave was already approved)
+            firstHalf = studentExisting?.firstHalf ?? 'present';
+            secondHalf = 'absent';
+          }
+        }
+
+        return Attendance.createNew({
           studentId: updated.studentId,
           batchId: updated.batchId,
           date: d,
-          firstHalf: updated.isHalfDay && updated.halfDaySession === 'secondHalf' ? 'present' : 'absent',
-          secondHalf: updated.isHalfDay && updated.halfDaySession === 'firstHalf' ? 'present' : 'absent',
+          firstHalf,
+          secondHalf,
           remarks: `On Leave: ${updated.reason}`,
           markedBy: teacher.id!,
-        })
-      );
+        });
+      });
 
       await this._attendanceRepo.upsertMany(attendanceRecords);
     } else if (dto.status === 'rejected') {
@@ -86,6 +149,46 @@ export class ReviewLeave implements IReviewLeaveUseCase {
         new Date(updated.startDate),
         new Date(updated.endDate)
       );
+    }
+
+    const student = await this._studentRepo.findById(updated.studentId);
+    if (student?.userId) {
+      const isApproved = dto.status === 'approved';
+      const title = isRescheduleReview
+        ? isApproved
+          ? 'Leave Reschedule Approved'
+          : 'Leave Reschedule Rejected'
+        : isApproved
+          ? 'Leave Request Approved'
+          : 'Leave Request Rejected';
+      const dateRange = formatLeaveDateRange(updated.startDate, updated.endDate);
+      const baseMessage = isRescheduleReview
+        ? isApproved
+          ? `Your leave reschedule request has been approved for ${dateRange}.`
+          : `Your leave reschedule request was rejected.`
+        : isApproved
+          ? `Your leave request (${dateRange}) has been approved.`
+          : `Your leave request (${dateRange}) was rejected.`;
+      const trimmedRemarks = dto.remarks?.trim();
+      const message = trimmedRemarks ? `${baseMessage} Remarks: ${trimmedRemarks}` : baseMessage;
+
+      try {
+        await this._createNotificationUseCase.execute({
+          title,
+          message,
+          deliveryChannel: DeliveryChannel.IN_APP,
+          targetType: NotificationTargetType.USER,
+          targetIds: [student.userId],
+          createdBy: dto.userId,
+          metadata: {
+            entityType: 'attendance',
+            entityId: updated.id,
+            linkUrl: '/student/attendance',
+          },
+        });
+      } catch (err) {
+        logger.error('Failed to send leave review notification:', err);
+      }
     }
 
     return {

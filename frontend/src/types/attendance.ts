@@ -19,7 +19,7 @@ export interface BatchAttendanceResponse {
   };
 }
 
-export interface CreateAttendancePayload {
+export interface UpdateAttendancePayload {
   batchId: string;
   date: string; // YYYY-MM-DD
   attendances: {
@@ -29,8 +29,6 @@ export interface CreateAttendancePayload {
     remarks?: string;
   }[];
 }
-
-export type UpdateAttendancePayload = CreateAttendancePayload;
 
 // ==============================
 // Student Portal Attendance Types

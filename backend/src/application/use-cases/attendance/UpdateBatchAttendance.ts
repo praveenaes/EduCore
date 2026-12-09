@@ -11,35 +11,17 @@ import {
 } from '../../dto/attendance/attendanceDtos';
 import { NotFoundError, ForbiddenError, BadRequestError } from '@/shared/errors/AppError';
 
-const FIRST_HALF_START_MINUTES = 11 * 60 + 30; //  (11:30 AM)
-const FIRST_HALF_END_MINUTES = 13 * 60 + 30;   //  (01:30 PM)
-const SECOND_HALF_START_MINUTES = 15 * 60;      //  (03:00 PM)
-const SECOND_HALF_END_MINUTES = 16 * 60 + 30;  //  (04:30 PM)
-
-function getIstDateAndMinutes(): { todayDateString: string; currentMinutes: number } {
+function getCurrentIstYearAndMonth(): { year: number; month: number; todayString: string } {
   const now = new Date();
-
-  // Format today's date as YYYY-MM-DD 
-  const todayDateString = new Intl.DateTimeFormat('en-CA', {
+  const formatter = new Intl.DateTimeFormat('en-CA', {
     timeZone: 'Asia/Kolkata',
     year: 'numeric',
     month: '2-digit',
     day: '2-digit',
-  }).format(now);
-
-  // Get current hour and minute (18:50)
-  const timeFormatter = new Intl.DateTimeFormat('en-GB', {
-    timeZone: 'Asia/Kolkata',
-    hour: '2-digit',
-    minute: '2-digit',
-    hour12: false,
   });
-  const parts = timeFormatter.formatToParts(now);
-  const hour = parseInt(parts.find((p) => p.type === 'hour')?.value || '0', 10);
-  const minute = parseInt(parts.find((p) => p.type === 'minute')?.value || '0', 10);
-  const currentMinutes = hour * 60 + minute;
-
-  return { todayDateString, currentMinutes };
+  const todayString = formatter.format(now); // "YYYY-MM-DD"
+  const [year, month] = todayString.split('-').map((v) => parseInt(v, 10));
+  return { year, month, todayString };
 }
 
 @injectable()
@@ -70,20 +52,16 @@ export class UpdateBatchAttendance implements IUpdateBatchAttendanceUseCase {
       throw new BadRequestError('Invalid date format.');
     }
 
-    const { todayDateString, currentMinutes } = getIstDateAndMinutes();
-    if (dto.date !== todayDateString) {
-      throw new BadRequestError('Attendance can only be marked for today. Past or future dates are not allowed.');
+    // Current Month & Future Date Validation
+    const { year: currentYear, month: currentMonth, todayString } = getCurrentIstYearAndMonth();
+    const [targetYear, targetMonth] = dto.date.split('-').map((v) => parseInt(v, 10));
+
+    if (targetYear !== currentYear || targetMonth !== currentMonth) {
+      throw new BadRequestError('Attendance can only be marked or updated for dates within the current month.');
     }
 
-    const isFirstHalfWindow =
-      currentMinutes >= FIRST_HALF_START_MINUTES && currentMinutes <= FIRST_HALF_END_MINUTES;
-    const isSecondHalfWindow =
-      currentMinutes >= SECOND_HALF_START_MINUTES && currentMinutes <= SECOND_HALF_END_MINUTES;
-
-    if (!isFirstHalfWindow && !isSecondHalfWindow) {
-      throw new BadRequestError(
-        'Attendance marking is currently closed. Allowed windows are: First Half (11:30 AM – 01:30 PM) and Second Half (03:00 PM – 04:30 PM).'
-      );
+    if (dto.date > todayString) {
+      throw new BadRequestError('Cannot mark or update attendance for future dates.');
     }
 
     const existingRecords = await this._attendanceRepo.findByBatchAndDate(
@@ -91,43 +69,33 @@ export class UpdateBatchAttendance implements IUpdateBatchAttendanceUseCase {
       attendanceDate
     );
   
-    // each student existing record==record(some may not have attndnce)
+    // Map existing attendance records by studentId
     const existingMap = new Map<string, Attendance>();
     for (const record of existingRecords) {
       existingMap.set(record.studentId, record);
     }
 
     const attendanceEntities: Attendance[] = dto.attendances.map((item) => {
-      // new student cant have existing
       const existing = existingMap.get(item.studentId);
 
-      let targetFirstHalf = item.firstHalf;
-      let targetSecondHalf = item.secondHalf;
-
-      if (isFirstHalfWindow) {
-        targetFirstHalf = item.firstHalf;
-        targetSecondHalf = existing ? existing.secondHalf : 'absent';
-      } else if (isSecondHalfWindow) {
-        targetFirstHalf = existing ? existing.firstHalf : 'absent';
-        targetSecondHalf = item.secondHalf;
-      }
-
+      // Update existing record
       if (existing) {
         existing.updateStatus(
-          targetFirstHalf,
-          targetSecondHalf,
+          item.firstHalf,
+          item.secondHalf,
           item.remarks,
           dto.userId
         );
         return existing;
       }
 
+      // Create new record for students who don't have attendance yet
       return Attendance.createNew({
         studentId: item.studentId,
         batchId: dto.batchId,
         date: attendanceDate,
-        firstHalf: targetFirstHalf,
-        secondHalf: targetSecondHalf,
+        firstHalf: item.firstHalf,
+        secondHalf: item.secondHalf,
         remarks: item.remarks,
         markedBy: dto.userId,
       });

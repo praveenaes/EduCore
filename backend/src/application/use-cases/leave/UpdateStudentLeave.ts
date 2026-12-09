@@ -5,6 +5,8 @@ import { ILeaveRequestRepository } from '@/domain/repositories/ILeaveRequestRepo
 import { IUpdateStudentLeaveUseCase } from '../../ports/use-cases/leave/IUpdateStudentLeaveUseCase';
 import { UpdateStudentLeaveDTO, LeaveRequestDTO } from '../../dto/leave/leaveDtos';
 import { NotFoundError, BadRequestError, ForbiddenError } from '@/shared/errors/AppError';
+import { getHolidayOverlap } from '@/shared/constants/holidays';
+import { findLeaveOverlapConflict } from '@/shared/utils/leaveOverlap';
 
 @injectable()
 export class UpdateStudentLeave implements IUpdateStudentLeaveUseCase {
@@ -35,8 +37,34 @@ export class UpdateStudentLeave implements IUpdateStudentLeaveUseCase {
       throw new BadRequestError('Only pending leave requests can be updated.');
     }
 
+    if (dto.startDate && dto.endDate) {
+      const holiday = getHolidayOverlap(dto.startDate, dto.endDate);
+      if (holiday) {
+        throw new BadRequestError(
+          `Cannot request leave: ${holiday.date} is an official school holiday (${holiday.name}).`
+        );
+      }
+    }
+
     const start = dto.startDate ? new Date(dto.startDate) : undefined;
     const end = dto.endDate ? new Date(dto.endDate) : undefined;
+
+    const nextIsHalfDay = dto.isHalfDay ?? leave.isHalfDay;
+    const nextSession = nextIsHalfDay ? (dto.halfDaySession ?? leave.halfDaySession) : undefined;
+    const existingLeaves = await this._leaveRepo.findByStudentId(student.id!);
+    const overlapError = findLeaveOverlapConflict(
+      {
+        startDate: start ?? leave.startDate,
+        endDate: end ?? leave.endDate,
+        isHalfDay: nextIsHalfDay,
+        halfDaySession: nextSession,
+      },
+      existingLeaves,
+      { excludeLeaveId: leave.id },
+    );
+    if (overlapError) {
+      throw new BadRequestError(overlapError);
+    }
 
     leave.updateDetails({
       startDate: start,

@@ -16,7 +16,14 @@ export const createCenterSchema = z
       .trim()
       .min(2, 'Code must be at least 2 characters')
       .max(20, 'Code must be at most 20 characters'),
-    phone: z.string().trim().min(5, 'Phone is required'),
+    phone: z
+      .string()
+      .trim()
+      .min(1, 'Phone number is required')
+      .regex(
+        /^[1-9]{2}\d{8}$/,
+        'Phone number must be exactly 10 digits and the first two digits cannot be 0'
+      ),
     email: z.string().trim().email('Invalid email address'),
     timezone: z.string().trim().min(2, 'Timezone is required').default('Asia/Kolkata'),
     address: centerAddressSchema.optional(),

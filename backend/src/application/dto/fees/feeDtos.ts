@@ -10,6 +10,7 @@ export interface CreateFeeAssignmentsDTO {
   centerIds?: string[];
   courseIds?: string[];
   studentIds?: string[];
+  adminUserId?: string;
 }
 
 export interface GetFeeAssignmentsQueryDTO {
@@ -149,6 +150,7 @@ export interface RefundFeePaymentDTO {
   paymentId: string;
   reason?: string;
   amount?: number;
+  adminUserId?: string;
 }
 
 export interface RefundFeePaymentResponseDTO {
@@ -173,6 +175,7 @@ export interface RequestFeeRefundResponseDTO {
 export interface RejectFeeRefundDTO {
   paymentId: string;
   remarks?: string;
+  adminUserId?: string;
 }
 
 export interface RejectFeeRefundResponseDTO {

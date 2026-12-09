@@ -64,7 +64,6 @@ const FeesPage: React.FC = () => {
   const [ledgerError, setLedgerError] = useState<string | null>(null);
 
   const [refundModal, setRefundModal] = useState<PaymentTransaction | null>(null);
-  const [refundReason, setRefundReason] = useState('');
   const [isRefunding, setIsRefunding] = useState(false);
 
   const [rejectModal, setRejectModal] = useState<PaymentTransaction | null>(null);
@@ -176,7 +175,7 @@ const FeesPage: React.FC = () => {
     setIsRefunding(true);
     try {
       await refundFeePaymentApi(refundModal.id, {
-        reason: refundReason.trim() || undefined,
+        reason: refundModal.refundReason || undefined,
       });
       setToast({ message: 'Refund processed successfully via Razorpay!', type: 'success' });
       setRefundModal(null);
@@ -253,6 +252,7 @@ const FeesPage: React.FC = () => {
   const assignmentColumns: TableColumn<FeeAssignment>[] = [
     {
       header: 'Student',
+      sortField:'studentName',
       accessor: (item) => (
         <div>
           <p className="font-semibold text-neutral-800">
@@ -382,7 +382,6 @@ const FeesPage: React.FC = () => {
               <button
                 onClick={() => {
                   setRefundModal(item);
-                  setRefundReason(item.refundReason || '');
                 }}
                 className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold rounded-md text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 transition-all cursor-pointer"
               >
@@ -404,7 +403,6 @@ const FeesPage: React.FC = () => {
             <button
               onClick={() => {
                 setRefundModal(item);
-                setRefundReason('');
               }}
               className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold rounded-md text-red-700 bg-red-50 hover:bg-red-100 border border-red-200 transition-all cursor-pointer"
             >
@@ -424,13 +422,13 @@ const FeesPage: React.FC = () => {
       <div className="space-y-6">
         {toast && (
           <div
-            className={`fixed top-4 right-4 z-50 rounded-lg px-4 py-3 text-sm font-medium shadow-md transition-all ${
+            className={`fixed bottom-5 right-5 z-50 flex items-center gap-2 rounded-xl px-4 py-3 text-sm font-medium shadow-lg transition-all ${
               toast.type === 'success'
-                ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
-                : 'bg-red-50 text-red-800 border border-red-200'
+                ? 'bg-emerald-600 text-white'
+                : 'bg-red-600 text-white'
             }`}
           >
-            {toast.message}
+            {toast.type === 'success' ? '✓' : '✕'} {toast.message}
           </div>
         )}
 
@@ -749,19 +747,6 @@ const FeesPage: React.FC = () => {
                 <span className="text-neutral-500">Gateway Ref:</span>
                 <span className="font-mono text-neutral-700">{refundModal.gatewayTransactionId || refundModal.transactionId}</span>
               </div>
-            </div>
-
-            <div>
-              <label className="block text-xs font-semibold text-neutral-700 mb-1.5">
-                Reason for Refund (Optional)
-              </label>
-              <textarea
-                value={refundReason}
-                onChange={(e) => setRefundReason(e.target.value)}
-                placeholder="e.g. Student requested batch cancellation, accidental double payment..."
-                rows={3}
-                className="w-full text-xs rounded-xl border border-neutral-300 p-3 focus:outline-none focus:ring-2 focus:ring-red-500/20 focus:border-red-500"
-              />
             </div>
           </div>
         </Modal>

@@ -4,10 +4,11 @@ import { Eye, EyeOff } from 'lucide-react';
 export interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
   label?: string;
   error?: string;
+  helperText?: string;
 }
 
 export const Input = React.forwardRef<HTMLInputElement, InputProps>(
-  ({ label, error, className = '', ...props }, ref) => {
+  ({ label, error, helperText, className = '', ...props }, ref) => {
     const generatedId = useId();
     const id = props.id ?? generatedId;
     const [showPassword, setShowPassword] = useState(false);
@@ -47,6 +48,9 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
           )}
         </div>
         {error && <p className="text-xs text-red-600">{error}</p>}
+        {!error && helperText && (
+          <p className="text-xs text-neutral-500">{helperText}</p>
+        )}
       </div>
     );
   },

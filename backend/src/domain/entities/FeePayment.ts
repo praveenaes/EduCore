@@ -162,14 +162,6 @@ export class FeePayment {
     this._props.updatedAt = new Date();
   }
 
-  markFailed(remarks?: string): void {
-    this._props.status = 'failed';
-    if (remarks) {
-      this._props.remarks = remarks;
-    }
-    this._props.updatedAt = new Date();
-  }
-
   requestRefund(reason: string): void {
     this._props.refundStatus = 'requested';
     this._props.refundReason = reason;
@@ -190,11 +182,6 @@ export class FeePayment {
     if (details?.remarks) {
       this._props.remarks = details.remarks;
     }
-    this._props.updatedAt = new Date();
-  }
-
-  setGatewayOrderId(orderId: string): void {
-    this._props.gatewayOrderId = orderId;
     this._props.updatedAt = new Date();
   }
 

@@ -37,6 +37,7 @@ export const ChatSidebar: React.FC<ChatSidebarProps> = ({
   onOpenCreateGroupModal,
 }) => {
   const user = useAppSelector((state) => state.auth.user);
+  const unreadCountsByGroup = useAppSelector((state) => state.chat.unreadCountsByGroup);
   const currentUserId = user?.id || '';
 
   const getGroupIcon = (type: ChatGroupType) => {
@@ -133,6 +134,9 @@ export const ChatSidebar: React.FC<ChatSidebarProps> = ({
             const myMemberRecord = group.members?.find((m) => String(m.userId) === String(currentUserId));
             const isRemoved = Boolean(myMemberRecord?.leftAt);
             const isSelfLeft = myMemberRecord?.leftReason === 'LEFT';
+            const groupUnreadCount = isSelected
+              ? 0
+              : (unreadCountsByGroup[group.id] ?? group.unreadCount ?? 0);
 
             return (
 // individual group              
@@ -154,6 +158,11 @@ export const ChatSidebar: React.FC<ChatSidebarProps> = ({
                       {group.name}
                     </span>
                     <div className="flex items-center gap-1 flex-shrink-0">
+                      {groupUnreadCount > 0 && (
+                        <span className="inline-flex h-5 min-w-[1.25rem] items-center justify-center rounded-full bg-red-600 px-1.5 text-[10px] font-bold text-white">
+                          {groupUnreadCount > 99 ? '99+' : groupUnreadCount}
+                        </span>
+                      )}
                       {isRemoved && (
                         <span
                           className={`text-[10px] font-semibold px-1.5 py-0.5 rounded border ${

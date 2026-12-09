@@ -93,6 +93,51 @@ export class ChatMessageRepository
     return result.modifiedCount;
   }
 
+  async countUnreadByGroups(
+    groupIds: string[],
+    userId: string,
+    sinceByGroup?: Map<string, Date>
+  ): Promise<Map<string, number>> {
+    const counts = new Map<string, number>();
+    if (!Types.ObjectId.isValid(userId)) return counts;
+
+    const validGroupIds = groupIds.filter((id) => Types.ObjectId.isValid(id));
+    if (validGroupIds.length === 0) return counts;
+
+    const userObjectId = new Types.ObjectId(userId);
+    const orConditions = validGroupIds.map((gid) => {
+      const cond: Record<string, any> = { groupId: new Types.ObjectId(gid) };
+      const since = sinceByGroup?.get(gid);
+      if (since) {
+        cond.createdAt = { $gte: since };
+      }
+      return cond;
+    });
+
+    const results = await ChatMessageModel.aggregate<{ _id: Types.ObjectId; count: number }>([
+      {
+        $match: {
+          $or: orConditions,
+          isDeleted: false,
+          senderId: { $ne: userObjectId },
+          readBy: { $ne: userObjectId },
+        },
+      },
+      {
+        $group: {
+          _id: '$groupId',
+          count: { $sum: 1 },
+        },
+      },
+    ]);
+
+    for (const row of results) {
+      counts.set(row._id.toString(), row.count);
+    }
+
+    return counts;
+  }
+
   async softDelete(id: string): Promise<boolean> {
     if (!Types.ObjectId.isValid(id)) return false;
     const result = await ChatMessageModel.updateOne(

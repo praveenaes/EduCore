@@ -13,6 +13,7 @@ export class SocketNotificationService implements INotificationSocketService {
   }
 
   sendToUser(userId: string, event: string, payload: any): void {
+    //if the Socket.IO server hasn't been initialized
     if (!SocketNotificationService._io) {
       logger.warn(`Socket.io server not initialized; cannot emit ${event} to user:${userId}`);
       return;
@@ -22,6 +23,8 @@ export class SocketNotificationService implements INotificationSocketService {
 
   sendToUsers(userIds: string[], event: string, payload: any): void {
     if (!SocketNotificationService._io || !userIds.length) return;
+    //Emits the 'new_notification' event with { id, title, message, createdAt, metadata, createdBy } 
+    // only to the Socket.IO room named user:<uid>.
     userIds.forEach((uid) => {
       SocketNotificationService._io!.to(`user:${uid}`).emit(event, payload);
     });

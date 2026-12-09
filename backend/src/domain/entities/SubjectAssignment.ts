@@ -87,11 +87,6 @@ export class SubjectAssignment {
   }
 
   // Business Methods
-  assignTeacher(teacherId: string | undefined): void {
-    this._props.teacherId = teacherId;
-    this._props.updatedAt = new Date();
-  }
-
   updateDetails(details: {
     courseId: string;
     levelNumber: number;

@@ -86,13 +86,16 @@ export class FeeController {
     ResponseHelper.success(res, 'Fee assignments retrieved successfully.', result, HTTP_STATUS.OK);
   };
 
-  create = async (req: Request, res: Response): Promise<void> => {
+  create = async (req: AuthenticatedRequest, res: Response): Promise<void> => {
     const parsed = createFeeAssignmentSchema.safeParse(req.body);
     if (!parsed.success) {
       throw new ValidationError(ERROR_MESSAGES.VALIDATION_ERROR);
     }
 
-    const result = await this._createFeeAssignmentsUseCase.execute(parsed.data);
+    const result = await this._createFeeAssignmentsUseCase.execute({
+      ...parsed.data,
+      adminUserId: req.user?.id,
+    });
     ResponseHelper.created(res, 'Fee assignments created successfully.', result);
   };
 
@@ -181,7 +184,7 @@ export class FeeController {
     ResponseHelper.success(res, result.message, { status: 'ok' }, HTTP_STATUS.OK);
   };
 
-  refundPayment = async (req: Request, res: Response): Promise<void> => {
+  refundPayment = async (req: AuthenticatedRequest, res: Response): Promise<void> => {
     const paymentId = req.params.paymentId;
     const { reason, amount } = req.body;
 
@@ -189,6 +192,7 @@ export class FeeController {
       paymentId,
       reason,
       amount: amount ? Number(amount) : undefined,
+      adminUserId: req.user?.id,
     });
 
     ResponseHelper.success(
@@ -213,13 +217,14 @@ export class FeeController {
     ResponseHelper.success(res, result.message, result, HTTP_STATUS.OK);
   };
 
-  rejectRefund = async (req: Request, res: Response): Promise<void> => {
+  rejectRefund = async (req: AuthenticatedRequest, res: Response): Promise<void> => {
     const paymentId = req.params.paymentId;
     const { remarks } = req.body;
 
     const result = await this._rejectFeeRefundUseCase.execute({
       paymentId,
       remarks,
+      adminUserId: req.user?.id,
     });
 
     ResponseHelper.success(res, result.message, result, HTTP_STATUS.OK);

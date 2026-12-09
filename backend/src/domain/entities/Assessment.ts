@@ -78,11 +78,6 @@ export class Assessment {
     this._props.updatedAt = new Date();
   }
 
-  markAsDeleted(): void {
-    this._props.isDeleted = true;
-    this._props.updatedAt = new Date();
-  }
-
   requestDelegation(reason: string): void {
     this._props.delegationStatus = 'REQUESTED';
     this._props.delegationReason = reason.trim();

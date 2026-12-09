@@ -2,7 +2,6 @@ import axiosInstance from '../api/axiosInstance';
 import { API_ROUTES } from '../api/apiRoutes';
 import type {
   BatchAttendanceResponse,
-  CreateAttendancePayload,
   UpdateAttendancePayload,
   StudentMonthlyAttendanceResponse,
 } from '../types/attendance';
@@ -16,13 +15,8 @@ export const getBatchAttendanceApi = (params: {
     params,
   });
 
-export const createBatchAttendanceApi = (payload: CreateAttendancePayload) =>
-  axiosInstance.post(API_ROUTES.ATTENDANCE.STUDENTS, payload);
-
 export const updateBatchAttendanceApi = (payload: UpdateAttendancePayload) =>
   axiosInstance.put(API_ROUTES.ATTENDANCE.STUDENTS, payload);
-
-
 
 //student portal
 export const getStudentAttendanceApi = (params: {

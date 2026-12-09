@@ -126,8 +126,14 @@ const StudentsPage: React.FC = () => {
       setIsExporting(false);
     }
   };
+  const sort=()=>{
+ const sor=[...students].sort((a,b)=>{
+    return a.firstName.localeCompare(b.firstName)
+  })
+      setStudents(sor)
 
-
+  }
+ 
 
   //creates array of 5 column objects and passes to table component
   const columns: TableColumn<Student>[] = [
@@ -213,11 +219,7 @@ const StudentsPage: React.FC = () => {
             </p>
           </div>
           <div className="flex items-center gap-3">
-            {/* <button  
-              style={{background:'red',width:'50px'}}
-              onClick={()=>handleSort('firstName')}
-               >Sort</button> */}
-{/*exporting button*/}
+           <button onClick={()=>sort()} >sort</button>
             <Button
               variant="outline"
               size="sm"

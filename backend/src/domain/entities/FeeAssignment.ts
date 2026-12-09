@@ -106,11 +106,6 @@ export class FeeAssignment {
     this._props.updatedAt = new Date();
   }
 
-  markOverdue(): void {
-    this._props.status = 'overdue';
-    this._props.updatedAt = new Date();
-  }
-
   requestRefund(reason: string): void {
     this._props.refundStatus = 'requested';
     this._props.refundReason = reason;
@@ -122,25 +117,6 @@ export class FeeAssignment {
     if (remarks) {
       this._props.remarks = remarks;
     }
-    this._props.updatedAt = new Date();
-  }
-
-  markRefunded(): void {
-    this._props.status = 'refunded';
-    this._props.refundStatus = 'approved';
-    this._props.updatedAt = new Date();
-  }
-
-  updateDetails(details: {
-    title: string;
-    amount: number;
-    dueDate: Date;
-    remarks?: string;
-  }): void {
-    this._props.title = details.title.trim();
-    this._props.amount = details.amount;
-    this._props.dueDate = details.dueDate;
-    this._props.remarks = details.remarks ? details.remarks.trim() : undefined;
     this._props.updatedAt = new Date();
   }
 

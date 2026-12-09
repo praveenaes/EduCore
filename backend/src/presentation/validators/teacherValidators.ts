@@ -104,8 +104,10 @@ export const createTeacherSchema = z.object({
     .string()
     .trim()
     .min(1, "Postal code is required")
-    .regex(/^\d{6}$/, "Postal code must be exactly 6 digits")
-    .refine((val) => val !== "000000", "Invalid postal code"),
+    .regex(
+      /^[1-8]\d{5}$/,
+      "Postal code must be a valid 6-digit Indian PIN code (starting with 1-8)"
+    ),
   country: z.string().trim().min(1, "Country is required").max(100),
 });
 

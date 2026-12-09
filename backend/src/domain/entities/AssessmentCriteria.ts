@@ -120,11 +120,6 @@ export class AssessmentCriteria {
     this._props.updatedAt = new Date();
   }
 
-  markAsDeleted(): void {
-    this._props.isDeleted = true;
-    this._props.updatedAt = new Date();
-  }
-
   static createNew(props: {
     name: string;
     courseId: string;

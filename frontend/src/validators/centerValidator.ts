@@ -14,9 +14,12 @@ export const centerSchema = z.object({
     .regex(/^[A-Za-z0-9-_]+$/, 'Code can only contain letters, numbers, hyphens, and underscores'),
   phone: z
     .string()
+    .trim()
     .min(1, 'Phone number is required')
-    .min(5, 'Enter a valid phone number')
-    .max(20, 'Phone number cannot exceed 20 characters'),
+    .regex(
+      /^[1-9]{2}\d{8}$/,
+      'Phone number must be exactly 10 digits and the first two digits cannot be 0',
+    ),
   email: z
     .string()
     .min(1, 'Email is required')

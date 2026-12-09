@@ -12,7 +12,7 @@ import type { TeacherInChargeBatch } from '../../types/teacher';
 import { AttendanceModal } from '../../features/attendance/components/AttendanceModal';
 import { BatchLeavesModal } from '../../features/attendance/components/BatchLeavesModal';
 
-const PAGE_LIMIT = 10;
+const PAGE_LIMIT = 5;
 
 export const TeacherBatchesPage: React.FC = () => {
   const [batches, setBatches] = useState<TeacherInChargeBatch[]>([]);
@@ -203,7 +203,7 @@ export const TeacherBatchesPage: React.FC = () => {
       </div>
 
 {/* Pagination */}
-      {batches.length > 0 && !isLoading && totalPages > 1 && (
+      {batches.length > 0 && !isLoading && (
         <div className="mt-auto pt-6">
           <Pagination currentPage={page} totalPages={totalPages} onPageChange={setPage} />
         </div>

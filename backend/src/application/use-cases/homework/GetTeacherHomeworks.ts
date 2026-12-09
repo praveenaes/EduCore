@@ -31,6 +31,8 @@ export class GetTeacherHomeworks implements IGetTeacherHomeworksUseCase {
         teacherId: teacher.id!,
         batchId: dto.batchId,
         search: dto.search,
+        sortBy: dto.sortBy,
+        sortOrder: dto.sortOrder,
       },
       { page, limit }
     );

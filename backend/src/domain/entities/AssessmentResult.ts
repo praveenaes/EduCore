@@ -74,27 +74,6 @@ export class AssessmentResult {
   get passMarks(): number | undefined { return this._props.passMarks; }
   get hasCe(): boolean | undefined { return this._props.hasCe; }
 
-  // Business Methods
-  updateMarks(details: {
-    marksObtained: number;
-    ceMarksObtained: number;
-    isAbsent: boolean;
-    passMarks: number;
-    remarks?: string;
-  }): void {
-    this._props.isAbsent = details.isAbsent;
-    this._props.marksObtained = details.isAbsent ? 0 : details.marksObtained;
-    this._props.ceMarksObtained = details.ceMarksObtained;
-    this._props.remarks = details.remarks;
-    this._props.isPassed = !details.isAbsent && details.marksObtained >= details.passMarks;
-    this._props.updatedAt = new Date();
-  }
-
-  markAsDeleted(): void {
-    this._props.isDeleted = true;
-    this._props.updatedAt = new Date();
-  }
-
   static createNew(props: {
     assessmentId: string;
     scheduleId: string;

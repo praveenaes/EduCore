@@ -52,6 +52,7 @@ export class CreateNotification implements ICreateNotificationUseCase {
 
       await this._recipientRepo.bulkCreate(recipientEntities);
 
+      //pushes the notification in real time over Socket.IO
       this._socketService.sendToUsers(targetUserIds, 'new_notification', {
         id: savedNotification.id,
         title: savedNotification.title,

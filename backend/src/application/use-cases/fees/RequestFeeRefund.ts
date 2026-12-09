@@ -4,11 +4,14 @@ import { IFeeAssignmentRepository } from '@/domain/repositories/IFeeAssignmentRe
 import { IFeePaymentRepository } from '@/domain/repositories/IFeePaymentRepository';
 import { IStudentRepository } from '@/domain/repositories/IStudentRepository';
 import { IRequestFeeRefundUseCase } from '@/application/ports/use-cases/fees/IRequestFeeRefundUseCase';
+import { ICreateNotificationUseCase } from '@/application/ports/use-cases/notifications/ICreateNotificationUseCase';
 import {
   RequestFeeRefundDTO,
   RequestFeeRefundResponseDTO,
 } from '@/application/dto/fees/feeDtos';
+import { DeliveryChannel, NotificationTargetType } from '@/domain/enums/NotificationEnums';
 import { BadRequestError, ForbiddenError, NotFoundError } from '@/shared/errors/AppError';
+import { logger } from '@/infra/logger/logger';
 
 @injectable()
 export class RequestFeeRefund implements IRequestFeeRefundUseCase {
@@ -18,7 +21,9 @@ export class RequestFeeRefund implements IRequestFeeRefundUseCase {
     @inject(TYPES.FeePaymentRepository)
     private _paymentRepo: IFeePaymentRepository,
     @inject(TYPES.StudentRepository)
-    private _studentRepo: IStudentRepository
+    private _studentRepo: IStudentRepository,
+    @inject(TYPES.CreateNotificationUseCase)
+    private _createNotificationUseCase: ICreateNotificationUseCase
   ) {}
 
   async execute(dto: RequestFeeRefundDTO): Promise<RequestFeeRefundResponseDTO> {
@@ -66,6 +71,28 @@ export class RequestFeeRefund implements IRequestFeeRefundUseCase {
         refundStatus: 'requested',
         refundReason: trimmedReason,
       });
+    }
+
+    const studentName = student
+      ? `${student.firstName} ${student.lastName}`.trim()
+      : 'A student';
+
+    try {
+      await this._createNotificationUseCase.execute({
+        title: 'Fee Refund Requested',
+        message: `${studentName} requested a refund of ₹${Number(assignment.amount).toLocaleString('en-IN')} for ${assignment.title}.`,
+        deliveryChannel: DeliveryChannel.IN_APP,
+        targetType: NotificationTargetType.ADMIN,
+        targetIds: [],
+        createdBy: dto.userId,
+        metadata: {
+          entityType: 'fee',
+          entityId: assignment.id,
+          linkUrl: '/admin/fees',
+        },
+      });
+    } catch (err) {
+      logger.error('Failed to send refund request notification to admins:', err);
     }
 
     return {

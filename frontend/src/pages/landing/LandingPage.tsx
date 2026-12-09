@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   GraduationCap,
@@ -7,181 +7,329 @@ import {
   ArrowRight,
   Home,
   Check,
-  BookOpen,
   Calendar,
   Layers,
   MessageSquare,
   BarChart3,
+  Bot,
+  Bell,
+  Wallet,
+  FileCheck,
+  MapPin,
+  Phone,
+  Mail,
+  Sparkles,
+  Clock,
+  Award,
 } from 'lucide-react';
+import { getPublicLandingDataApi } from '../../api/settingsApi';
+import type { PublicLandingData } from '../../types/settings';
+
+const COURSE_TOP_BORDERS = [
+  'border-t-indigo-500',
+  'border-t-emerald-500',
+  'border-t-violet-500',
+  'border-t-amber-500',
+  'border-t-teal-500',
+  'border-t-rose-500',
+];
 
 export const LandingPage: React.FC = () => {
   const navigate = useNavigate();
+  const [landingData, setLandingData] = useState<PublicLandingData | null>(null);
+  const [loading, setLoading] = useState<boolean>(true);
+  const [activeSection, setActiveSection] = useState<string>('top');
+
+  useEffect(() => {
+    getPublicLandingDataApi()
+      .then((res) => {
+        if (res?.data) {
+          setLandingData(res.data);
+        }
+      })
+      .catch(() => {
+        // Keep safe defaults if backend is unreachable on initial render
+      })
+      .finally(() => setLoading(false));
+  }, []);
+
+  const orgName = landingData?.organization.name || 'EduCore';
+  const orgLogo = landingData?.organization.logoPath || '';
+  const stats = landingData?.stats;
+  const attendanceTrend = landingData?.monthlyAttendanceTrend || [];
+  const programs = landingData?.programs || [];
+  const courses = landingData?.courses || [];
+  const centers = landingData?.centers || [];
+  const primaryCenter = centers[0];
+
+  const scrollToSection = (id: string) => {
+    setActiveSection(id);
+    const el = document.getElementById(id);
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth' });
+    }
+  };
+
+  const navItems = [
+    { id: 'mentoring', label: 'Mentoring & AI' },
+    { id: 'features', label: 'Features' },
+    { id: 'programs', label: 'Programs' },
+    { id: 'campuses', label: 'Campuses' },
+    { id: 'portals', label: 'Portals' },
+  ];
+
+  const formatStat = (value?: number) => {
+    if (loading && value === undefined) return '—';
+    return (value ?? 0).toLocaleString('en-IN');
+  };
 
   return (
-    <div className="min-h-screen bg-[#f8fafc] text-[#1e293b] font-sans">
+    <div id="top" className="min-h-screen bg-[#f8fafc] text-[#1e293b] font-sans">
       {/* ─── HEADER ─── */}
-      <header className="sticky top-0 z-50 w-full border-b border-neutral-200/60 bg-white/95 backdrop-blur-sm">
+      <header className="sticky top-0 z-50 w-full border-b border-indigo-100/80 bg-white/90 backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center gap-2">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-500 text-white shadow-sm shadow-brand-500/20">
-              <GraduationCap className="h-6 w-6" />
-            </div>
-            <span className="text-xl font-bold tracking-tight text-brand-900">
-              Edu<span className="text-brand-500">Core</span>
+          <div
+            onClick={() => scrollToSection('top')}
+            className="flex items-center gap-2.5 cursor-pointer"
+          >
+            {orgLogo ? (
+              <img
+                src={orgLogo}
+                alt={`${orgName} logo`}
+                className="h-10 w-10 rounded-xl object-cover shadow-sm border border-indigo-100"
+              />
+            ) : (
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-brand-600 to-indigo-600 text-white shadow-md shadow-indigo-500/25">
+                <GraduationCap className="h-6 w-6" />
+              </div>
+            )}
+            <span className="text-xl font-extrabold tracking-tight bg-gradient-to-r from-brand-900 to-indigo-700 bg-clip-text text-transparent">
+              {orgName}
             </span>
           </div>
 
-          <div className="flex items-center gap-2 text-neutral-600 hover:text-brand-500 cursor-pointer transition-colors duration-200">
-            <Home className="h-5 w-5" />
-            <span className="text-sm font-semibold">Home</span>
-          </div>
+          <nav className="hidden md:flex items-center gap-2 text-xs font-semibold">
+            {navItems.map((item) => {
+              const isActive = activeSection === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => scrollToSection(item.id)}
+                  className={`rounded-xl px-3 py-1.5 transition-all duration-200 cursor-pointer border ${
+                    isActive
+                      ? 'bg-indigo-50 text-indigo-700 border-indigo-200/80 shadow-2xs font-bold'
+                      : 'text-slate-600 border-transparent hover:bg-slate-100 hover:text-indigo-600'
+                  }`}
+                >
+                  {item.label}
+                </button>
+              );
+            })}
+          </nav>
+
+          <button
+            type="button"
+            onClick={() => scrollToSection('top')}
+            className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 transition-all duration-200 cursor-pointer border ${
+              activeSection === 'top'
+                ? 'bg-indigo-50 text-indigo-700 border-indigo-200/80 shadow-2xs'
+                : 'text-slate-600 border-transparent hover:bg-slate-100 hover:text-indigo-700'
+            }`}
+          >
+            <Home className="h-4 w-4" />
+            <span className="text-xs font-bold">Home</span>
+          </button>
         </div>
       </header>
 
       {/* ─── HERO SECTION ─── */}
-      <section className="mx-auto max-w-7xl px-4 pt-10 pb-16 sm:px-6 lg:px-8">
-        <div className="grid gap-12 lg:grid-cols-12 lg:items-center">
-          {/* Left Content */}
-          <div className="lg:col-span-5 space-y-8">
-            <div className="space-y-4">
-              <h1 className="text-4xl font-extrabold tracking-tight text-slate-900 sm:text-5xl lg:leading-[1.15]">
-                Manage Your School <br />
-                Smarter with <span className="text-brand-500">EduCore</span>
-              </h1>
-              <p className="text-base text-slate-500 leading-relaxed max-w-lg">
-                A centralized platform for managing students, teachers, attendance, assessments, academic records, and
-                communication — all in one place.
-              </p>
-            </div>
+      <section className="relative overflow-hidden bg-gradient-to-br from-blue-50/90 via-white to-violet-50/80 pt-10 pb-20">
+        {/* Ambient Decorative Color Blobs */}
+        <div className="pointer-events-none absolute -top-24 -left-24 h-80 w-80 rounded-full bg-blue-400/15 blur-3xl" />
+        <div className="pointer-events-none absolute top-20 right-0 h-96 w-96 rounded-full bg-violet-400/15 blur-3xl" />
+        <div className="pointer-events-none absolute -bottom-24 left-1/3 h-72 w-72 rounded-full bg-emerald-400/15 blur-3xl" />
 
-            {/* Portal Buttons */}
-            <div className="space-y-4">
-              {/* Admin Login */}
-              <div
-                onClick={() => navigate('/admin/login')}
-                className="group flex items-center justify-between rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm transition-all duration-300 hover:border-brand-500/30 hover:shadow-md cursor-pointer"
-              >
-                <div className="flex items-center gap-4">
-                  <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
-                    <Shield className="h-6 w-6" />
-                  </div>
-                  <div>
-                    <h3 className="font-bold text-slate-900">Admin Login</h3>
-                    <p className="text-xs text-slate-400">Manage school operations</p>
-                  </div>
+        <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="grid gap-12 lg:grid-cols-12 lg:items-center">
+            {/* Left Content + Portal Login Buttons */}
+            <div className="lg:col-span-5 space-y-8">
+              <div className="space-y-4">
+                <div className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-indigo-50 to-blue-50 border border-indigo-200/80 px-3.5 py-1 text-xs font-bold text-indigo-700 shadow-2xs">
+                  <Sparkles className="h-3.5 w-3.5 text-indigo-600" />
+                  <span>Complete Academic & Mentoring Platform</span>
                 </div>
-                <div className="flex h-9 w-9 items-center justify-center rounded-full bg-blue-600 text-white transition-transform group-hover:translate-x-1">
-                  <ArrowRight className="h-5 w-5" />
-                </div>
+                <h1 className="text-4xl font-extrabold tracking-tight text-slate-900 sm:text-5xl lg:leading-[1.15]">
+                  Grow Every Student <br />
+                  Smarter with{' '}
+                  <span className="bg-gradient-to-r from-blue-600 via-indigo-600 to-violet-600 bg-clip-text text-transparent">
+                    {orgName}
+                  </span>
+                </h1>
+                <p className="text-base text-slate-600 leading-relaxed max-w-lg">
+                  An academy management ecosystem empowering student excellence through structured courses, 1-on-1 and group mentoring, 24/7 AI Tutor support, instant alerts, attendance, assessments, and seamless fee billing.
+                </p>
               </div>
 
-              {/* Student Login */}
-              <div
-                onClick={() => navigate('/student/login')}
-                className="group flex items-center justify-between rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm transition-all duration-300 hover:border-brand-500/30 hover:shadow-md cursor-pointer"
-              >
-                <div className="flex items-center gap-4">
-                  <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
-                    <GraduationCap className="h-6 w-6" />
-                  </div>
-                  <div>
-                    <h3 className="font-bold text-slate-900">Student Login</h3>
-                    <p className="text-xs text-slate-400">Access your classes and progress</p>
-                  </div>
-                </div>
-                <div className="flex h-9 w-9 items-center justify-center rounded-full bg-emerald-600 text-white transition-transform group-hover:translate-x-1">
-                  <ArrowRight className="h-5 w-5" />
-                </div>
-              </div>
-
-              {/* Teacher Login */}
-              <div
-                onClick={() => navigate('/teacher/login')}
-                className="group flex items-center justify-between rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm transition-all duration-300 hover:border-brand-500/30 hover:shadow-md cursor-pointer"
-              >
-                <div className="flex items-center gap-4">
-                  <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-purple-50 text-purple-600">
-                    <Users className="h-6 w-6" />
-                  </div>
-                  <div>
-                    <h3 className="font-bold text-slate-900">Teacher Login</h3>
-                    <p className="text-xs text-slate-400">Manage classes and track performance</p>
-                  </div>
-                </div>
-                <div className="flex h-9 w-9 items-center justify-center rounded-full bg-purple-600 text-white transition-transform group-hover:translate-x-1">
-                  <ArrowRight className="h-5 w-5" />
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Right Dashboard Mockup */}
-          <div className="lg:col-span-7 bg-[#0f172a] rounded-[24px] p-5 shadow-2xl border border-slate-800 overflow-hidden relative group">
-            {/* Top Bar Mock */}
-            <div className="flex items-center justify-between border-b border-slate-800 pb-4 mb-4">
-              <div className="flex items-center gap-2">
-                <div className="h-6 w-6 rounded bg-brand-500 flex items-center justify-center text-white text-[10px] font-bold">EC</div>
-                <span className="text-sm font-bold text-white">EduCore</span>
-              </div>
-              <div className="flex items-center gap-3 text-slate-400 text-xs">
-                <span>Dashboard</span>
-                <span className="h-2 w-2 rounded-full bg-emerald-500"></span>
-                <span className="text-slate-300 font-semibold">Good morning, Admin</span>
-              </div>
-            </div>
-
-            {/* Inner Content Grid */}
-            <div className="grid gap-4 md:grid-cols-4">
-              <div className="hidden md:block md:col-span-1 space-y-2 border-r border-slate-800 pr-3">
-                <div className="bg-brand-500/10 text-brand-400 px-3 py-1.5 rounded-lg text-xs font-semibold">Dashboard</div>
-                <div className="text-slate-400 px-3 py-1.5 rounded-lg text-xs hover:bg-slate-800/50">Students</div>
-                <div className="text-slate-400 px-3 py-1.5 rounded-lg text-xs hover:bg-slate-800/50">Teachers</div>
-                <div className="text-slate-400 px-3 py-1.5 rounded-lg text-xs hover:bg-slate-800/50">Attendance</div>
-                <div className="text-slate-400 px-3 py-1.5 rounded-lg text-xs hover:bg-slate-800/50">Exams</div>
-                <div className="text-slate-400 px-3 py-1.5 rounded-lg text-xs hover:bg-slate-800/50">Grades</div>
-              </div>
-
-              <div className="md:col-span-3 space-y-4">
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                  <div className="bg-slate-800/40 border border-slate-800 p-3 rounded-xl">
-                    <span className="text-[10px] text-slate-500 font-semibold block uppercase">Students</span>
-                    <span className="text-lg font-bold text-white block mt-1">1,256</span>
-                    <span className="text-[10px] text-emerald-500 font-semibold">+12% this week</span>
-                  </div>
-                  <div className="bg-slate-800/40 border border-slate-800 p-3 rounded-xl">
-                    <span className="text-[10px] text-slate-500 font-semibold block uppercase">Teachers</span>
-                    <span className="text-lg font-bold text-white block mt-1">78</span>
-                    <span className="text-[10px] text-emerald-500 font-semibold">+5 this week</span>
-                  </div>
-                  <div className="bg-slate-800/40 border border-slate-800 p-3 rounded-xl">
-                    <span className="text-[10px] text-slate-500 font-semibold block uppercase">Attendance</span>
-                    <span className="text-lg font-bold text-white block mt-1">92.5%</span>
-                    <span className="text-[10px] text-emerald-500 font-semibold">+4.2%</span>
-                  </div>
-                  <div className="bg-slate-800/40 border border-slate-800 p-3 rounded-xl">
-                    <span className="text-[10px] text-slate-500 font-semibold block uppercase">Exams</span>
-                    <span className="text-lg font-bold text-white block mt-1">24</span>
-                    <span className="text-[10px] text-slate-400">This Month</span>
-                  </div>
-                </div>
-
-                <div className="grid gap-4 sm:grid-cols-3">
-                  <div className="bg-slate-800/40 border border-slate-800 p-3 rounded-xl sm:col-span-2 space-y-2">
-                    <span className="text-[10px] text-slate-400 font-bold block uppercase">Attendance Overview</span>
-                    <div className="h-28 w-full flex items-end justify-between gap-1 pt-4">
-                      <div className="h-[30%] w-full bg-slate-800 rounded"></div>
-                      <div className="h-[50%] w-full bg-slate-800 rounded"></div>
-                      <div className="h-[45%] w-full bg-slate-800 rounded"></div>
-                      <div className="h-[75%] w-full bg-brand-500 rounded"></div>
-                      <div className="h-[60%] w-full bg-slate-800 rounded"></div>
-                      <div className="h-[85%] w-full bg-slate-800 rounded"></div>
+              {/* Portal Buttons (Kept at Top) */}
+              <div className="space-y-3.5">
+                {/* Admin Login */}
+                <div
+                  onClick={() => navigate('/admin/login')}
+                  className="group flex items-center justify-between rounded-2xl border border-blue-200/70 bg-white/90 p-4 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-blue-400 hover:bg-gradient-to-r hover:from-blue-50/70 hover:to-white hover:shadow-md cursor-pointer"
+                >
+                  <div className="flex items-center gap-4">
+                    <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br from-blue-500 to-indigo-600 text-white shadow-sm shadow-blue-500/25">
+                      <Shield className="h-6 w-6" />
+                    </div>
+                    <div>
+                      <h3 className="font-bold text-slate-900">Admin Login</h3>
+                      <p className="text-xs text-slate-500">Manage academy operations</p>
                     </div>
                   </div>
-                  <div className="bg-slate-800/40 border border-slate-800 p-3 rounded-xl space-y-2">
-                    <span className="text-[10px] text-slate-400 font-bold block uppercase">Performance</span>
-                    <div className="flex items-center justify-center h-28">
-                      <div className="relative h-20 w-20 rounded-full border-8 border-brand-500 flex items-center justify-center">
-                        <span className="text-xs font-bold text-white">85%</span>
+                  <div className="flex h-9 w-9 items-center justify-center rounded-full bg-blue-600 text-white shadow-xs transition-transform group-hover:translate-x-1">
+                    <ArrowRight className="h-5 w-5" />
+                  </div>
+                </div>
+
+                {/* Student Login */}
+                <div
+                  onClick={() => navigate('/student/login')}
+                  className="group flex items-center justify-between rounded-2xl border border-emerald-200/70 bg-white/90 p-4 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-emerald-400 hover:bg-gradient-to-r hover:from-emerald-50/70 hover:to-white hover:shadow-md cursor-pointer"
+                >
+                  <div className="flex items-center gap-4">
+                    <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white shadow-sm shadow-emerald-500/25">
+                      <GraduationCap className="h-6 w-6" />
+                    </div>
+                    <div>
+                      <h3 className="font-bold text-slate-900">Student Login</h3>
+                      <p className="text-xs text-slate-500">Access classes, AI tutor, chat & progress</p>
+                    </div>
+                  </div>
+                  <div className="flex h-9 w-9 items-center justify-center rounded-full bg-emerald-600 text-white shadow-xs transition-transform group-hover:translate-x-1">
+                    <ArrowRight className="h-5 w-5" />
+                  </div>
+                </div>
+
+                {/* Teacher Login */}
+                <div
+                  onClick={() => navigate('/teacher/login')}
+                  className="group flex items-center justify-between rounded-2xl border border-purple-200/70 bg-white/90 p-4 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-purple-400 hover:bg-gradient-to-r hover:from-purple-50/70 hover:to-white hover:shadow-md cursor-pointer"
+                >
+                  <div className="flex items-center gap-4">
+                    <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br from-purple-500 to-fuchsia-600 text-white shadow-sm shadow-purple-500/25">
+                      <Users className="h-6 w-6" />
+                    </div>
+                    <div>
+                      <h3 className="font-bold text-slate-900">Teacher Login</h3>
+                      <p className="text-xs text-slate-500">Mentor students, review work & track batches</p>
+                    </div>
+                  </div>
+                  <div className="flex h-9 w-9 items-center justify-center rounded-full bg-purple-600 text-white shadow-xs transition-transform group-hover:translate-x-1">
+                    <ArrowRight className="h-5 w-5" />
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Right Live Academy Dashboard Preview */}
+            <div className="lg:col-span-7 bg-gradient-to-br from-slate-900 via-[#0f172a] to-indigo-950 rounded-[26px] p-5 shadow-2xl shadow-indigo-950/20 border border-indigo-500/20 overflow-hidden relative">
+              <div className="flex items-center justify-between border-b border-slate-800/90 pb-4 mb-4">
+                <div className="flex items-center gap-2.5">
+                  {orgLogo ? (
+                    <img src={orgLogo} alt={orgName} className="h-7 w-7 rounded-lg object-cover border border-white/15" />
+                  ) : (
+                    <div className="h-7 w-7 rounded-lg bg-gradient-to-br from-brand-500 to-indigo-500 flex items-center justify-center text-white text-[10px] font-bold">
+                      {orgName.slice(0, 2).toUpperCase()}
+                    </div>
+                  )}
+                  <span className="text-sm font-bold text-white">{orgName}</span>
+                </div>
+                <div className="flex items-center gap-2 rounded-full bg-emerald-500/10 border border-emerald-500/25 px-3 py-1 text-xs">
+                  <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
+                  <span className="text-emerald-300 font-semibold">Live Academy Metrics</span>
+                </div>
+              </div>
+
+              <div className="grid gap-4 md:grid-cols-4">
+                <div className="hidden md:block md:col-span-1 space-y-1.5 border-r border-slate-800/90 pr-3">
+                  <div className="bg-gradient-to-r from-brand-500/25 to-indigo-500/10 border border-brand-400/20 text-brand-300 px-3 py-1.5 rounded-lg text-xs font-semibold">
+                    Overview
+                  </div>
+                  <div className="text-slate-400 px-3 py-1.5 rounded-lg text-xs">Mentoring Chat</div>
+                  <div className="text-indigo-300 px-3 py-1.5 rounded-lg text-xs">AI Tutor</div>
+                  <div className="text-slate-400 px-3 py-1.5 rounded-lg text-xs">Attendance</div>
+                  <div className="text-slate-400 px-3 py-1.5 rounded-lg text-xs">Assessments</div>
+                  <div className="text-slate-400 px-3 py-1.5 rounded-lg text-xs">Fees & Receipts</div>
+                </div>
+
+                <div className="md:col-span-3 space-y-4">
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                    <div className="bg-slate-800/60 border border-blue-500/20 border-t-2 border-t-blue-400 p-3 rounded-xl">
+                      <span className="text-[10px] text-blue-300 font-semibold block uppercase">Active Students</span>
+                      <span className="text-lg font-bold text-white block mt-1">{formatStat(stats?.activeStudents)}</span>
+                      <span className="text-[10px] text-emerald-400 font-semibold">{formatStat(stats?.activeBatches)} batches</span>
+                    </div>
+                    <div className="bg-slate-800/60 border border-purple-500/20 border-t-2 border-t-purple-400 p-3 rounded-xl">
+                      <span className="text-[10px] text-purple-300 font-semibold block uppercase">Faculty</span>
+                      <span className="text-lg font-bold text-white block mt-1">{formatStat(stats?.activeTeachers)}</span>
+                      <span className="text-[10px] text-indigo-300 font-semibold">{formatStat(stats?.activeCenters)} campuses</span>
+                    </div>
+                    <div className="bg-slate-800/60 border border-emerald-500/20 border-t-2 border-t-emerald-400 p-3 rounded-xl">
+                      <span className="text-[10px] text-emerald-300 font-semibold block uppercase">Attendance</span>
+                      <span className="text-lg font-bold text-white block mt-1">
+                        {loading && !stats ? '—' : `${stats?.attendanceRate ?? 0}%`}
+                      </span>
+                      <span className="text-[10px] text-emerald-400 font-semibold">6-mo avg</span>
+                    </div>
+                    <div className="bg-slate-800/60 border border-amber-500/20 border-t-2 border-t-amber-400 p-3 rounded-xl">
+                      <span className="text-[10px] text-amber-300 font-semibold block uppercase">Assessments</span>
+                      <span className="text-lg font-bold text-white block mt-1">{formatStat(stats?.assessmentsConducted)}</span>
+                      <span className="text-[10px] text-amber-300 font-semibold">{formatStat(stats?.homeworkAssigned)} homeworks</span>
+                    </div>
+                  </div>
+
+                  <div className="grid gap-4 sm:grid-cols-3">
+                    <div className="bg-slate-800/50 border border-slate-700/80 p-3.5 rounded-xl sm:col-span-2 space-y-2">
+                      <div className="flex items-center justify-between">
+                        <span className="text-[10px] text-slate-300 font-bold uppercase">6-Month Attendance Trend</span>
+                        <span className="text-[10px] text-cyan-400 font-semibold">Live Data</span>
+                      </div>
+                      <div className="h-28 w-full flex items-end justify-between gap-2 pt-4">
+                        {(attendanceTrend.length > 0
+                          ? attendanceTrend
+                          : [
+                              { month: 'M1', rate: 0 },
+                              { month: 'M2', rate: 0 },
+                              { month: 'M3', rate: 0 },
+                              { month: 'M4', rate: 0 },
+                              { month: 'M5', rate: 0 },
+                              { month: 'M6', rate: 0 },
+                            ]
+                        ).map((m, idx) => (
+                          <div key={idx} className="flex-1 flex flex-col items-center gap-1 h-full justify-end">
+                            <div
+                              className={`w-full rounded-t-md transition-all duration-500 ${
+                                m.rate > 0
+                                  ? 'bg-gradient-to-t from-brand-600 via-indigo-500 to-cyan-400'
+                                  : 'bg-slate-800'
+                              }`}
+                              style={{ height: `${Math.max(12, m.rate)}%` }}
+                              title={`${m.month}: ${m.rate}%`}
+                            />
+                            <span className="text-[9px] text-slate-400">{m.month}</span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                    <div className="bg-slate-800/50 border border-slate-700/80 p-3.5 rounded-xl space-y-2">
+                      <span className="text-[10px] text-slate-300 font-bold block uppercase">Attendance Rate</span>
+                      <div className="flex items-center justify-center h-28">
+                        <div className="relative h-20 w-20 rounded-full border-8 border-emerald-400/90 shadow-lg shadow-emerald-500/20 flex items-center justify-center">
+                          <span className="text-xs font-bold text-white">
+                            {loading && !stats ? '—' : `${stats?.attendanceRate ?? 0}%`}
+                          </span>
+                        </div>
                       </div>
                     </div>
                   </div>
@@ -192,341 +340,545 @@ export const LandingPage: React.FC = () => {
         </div>
       </section>
 
-      {/* ─── MODULES GRID ─── */}
-      <section className="bg-white border-t border-slate-200/60 py-20">
+      {/* ─── STUDENT ACADEMIC GROWTH: MENTORING, CHAT, AI TUTOR & REAL-TIME ALERTS ─── */}
+      <section id="mentoring" className="bg-gradient-to-b from-white via-indigo-50/35 to-white border-t border-indigo-100/70 py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-16 space-y-3">
+          <div className="text-center mb-14 space-y-3">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-indigo-50 to-purple-50 border border-indigo-200 px-3.5 py-1 text-xs font-bold text-indigo-700">
+              <Sparkles className="h-3.5 w-3.5 text-indigo-600" />
+              Continuous Student Support
+            </span>
             <h2 className="text-3xl font-bold tracking-tight text-slate-900">
-              Everything You Need to Run Your School Smoothly
+              Developing Academic Skills in Every Way
             </h2>
-            <p className="text-slate-500 max-w-xl mx-auto text-sm">
-              EduCore matches modern administrative tasks with responsive tools designed for schools of all scales.
-            </p>
-          </div>
-
-          <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
-            {/* Card 1 */}
-            <div className="bg-slate-50/50 p-6 rounded-2xl border border-slate-100 hover:border-brand-500/20 transition-all duration-300">
-              <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
-                <Users className="h-6 w-6" />
-              </div>
-              <h3 className="mt-4 font-bold text-slate-900">Student Management</h3>
-              <p className="mt-2 text-xs text-slate-500 leading-relaxed">
-                Complete student records including admission info, parents profile data, status configuration, and quick exporting tools.
-              </p>
-            </div>
-
-            {/* Card 2 */}
-            <div className="bg-slate-50/50 p-6 rounded-2xl border border-slate-100 hover:border-brand-500/20 transition-all duration-300">
-              <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
-                <Users className="h-6 w-6" />
-              </div>
-              <h3 className="mt-4 font-bold text-slate-900">Teacher Management</h3>
-              <p className="mt-2 text-xs text-slate-500 leading-relaxed">
-                Configure teacher profiles, manage courses assigned, log experience statistics, and handle login status controls.
-              </p>
-            </div>
-
-            {/* Card 3 */}
-            <div className="bg-slate-50/50 p-6 rounded-2xl border border-slate-100 hover:border-brand-500/20 transition-all duration-300">
-              <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-amber-50 text-amber-600">
-                <Calendar className="h-6 w-6" />
-              </div>
-              <h3 className="mt-4 font-bold text-slate-900">Attendance Tracking</h3>
-              <p className="mt-2 text-xs text-slate-500 leading-relaxed">
-                Simplified daily attendance registration for classes. Track absences and view instant metrics directly.
-              </p>
-            </div>
-
-            {/* Card 4 */}
-            <div className="bg-slate-50/50 p-6 rounded-2xl border border-slate-100 hover:border-brand-500/20 transition-all duration-300">
-              <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-purple-50 text-purple-600">
-                <BookOpen className="h-6 w-6" />
-              </div>
-              <h3 className="mt-4 font-bold text-slate-900">Assessments & Results</h3>
-              <p className="mt-2 text-xs text-slate-500 leading-relaxed">
-                Log marks, submit final reports, update evaluations, and coordinate exam timing dynamically.
-              </p>
-            </div>
-
-            {/* Card 5 */}
-            <div className="bg-slate-50/50 p-6 rounded-2xl border border-slate-100 hover:border-brand-500/20 transition-all duration-300">
-              <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-pink-50 text-pink-600">
-                <MessageSquare className="h-6 w-6" />
-              </div>
-              <h3 className="mt-4 font-bold text-slate-900">Communication Hub</h3>
-              <p className="mt-2 text-xs text-slate-500 leading-relaxed">
-                Instantly coordinate school announcements, alerts, reminders, and updates for staff and parents.
-              </p>
-            </div>
-
-            {/* Card 6 */}
-            <div className="bg-slate-50/50 p-6 rounded-2xl border border-slate-100 hover:border-brand-500/20 transition-all duration-300">
-              <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-cyan-50 text-cyan-600">
-                <BarChart3 className="h-6 w-6" />
-              </div>
-              <h3 className="mt-4 font-bold text-slate-900">Analytics & Reports</h3>
-              <p className="mt-2 text-xs text-slate-500 leading-relaxed">
-                Generate dynamic csv metrics, track overall billing reports, and monitor school progress trends.
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ─── HOW IT WORKS & BENEFITS ─── */}
-      <section className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
-        <div className="grid gap-16 lg:grid-cols-2">
-          {/* Left - How it Works */}
-          <div className="space-y-10">
-            <div>
-              <h2 className="text-3xl font-bold text-slate-900">How EduCore Works</h2>
-              <p className="text-slate-500 text-sm mt-2">Get started and manage your school in four simple steps.</p>
-            </div>
-
-            <div className="relative pl-8 border-l-2 border-slate-200 space-y-8">
-              <div className="relative">
-                <div className="absolute -left-[41px] top-0.5 flex h-6 w-6 items-center justify-center rounded-full bg-brand-500 text-white text-xs font-bold ring-4 ring-slate-50">1</div>
-                <h4 className="font-bold text-slate-900">Set up your profile</h4>
-                <p className="text-slate-500 text-xs mt-1">Configure your organization information, logo branding, and default setups.</p>
-              </div>
-              <div className="relative">
-                <div className="absolute -left-[41px] top-0.5 flex h-6 w-6 items-center justify-center rounded-full bg-brand-500 text-white text-xs font-bold ring-4 ring-slate-50">2</div>
-                <h4 className="font-bold text-slate-900">Add students and teachers</h4>
-                <p className="text-slate-500 text-xs mt-1">Easily populate teacher credentials and register students with formatted identification codes.</p>
-              </div>
-              <div className="relative">
-                <div className="absolute -left-[41px] top-0.5 flex h-6 w-6 items-center justify-center rounded-full bg-brand-500 text-white text-xs font-bold ring-4 ring-slate-50">3</div>
-                <h4 className="font-bold text-slate-900">Manage attendance and assessments</h4>
-                <p className="text-slate-500 text-xs mt-1">Submit daily class registers, record marks, and communicate reports seamlessly.</p>
-              </div>
-              <div className="relative">
-                <div className="absolute -left-[41px] top-0.5 flex h-6 w-6 items-center justify-center rounded-full bg-brand-500 text-white text-xs font-bold ring-4 ring-slate-50">4</div>
-                <h4 className="font-bold text-slate-900">Monitor progress and generate reports</h4>
-                <p className="text-slate-500 text-xs mt-1">Inspect performance metrics and export student list sheets cleanly.</p>
-              </div>
-            </div>
-          </div>
-
-          {/* Right - Benefits list */}
-          <div className="bg-slate-950/95 text-white p-8 rounded-3xl relative overflow-hidden shadow-lg border border-slate-800 flex flex-col justify-between">
-            <div className="space-y-6">
-              <h3 className="text-2xl font-bold">Platform Benefits</h3>
-              <ul className="space-y-4">
-                {[
-                  'Reduce administrative workload',
-                  'Improve operational efficiency',
-                  'Centralize academic information',
-                  'Make informed decisions with real-time insights',
-                  'Enhance communication across the school community',
-                  'Secure and organized record management',
-                ].map((benefit, i) => (
-                  <li key={i} className="flex items-start gap-3">
-                    <div className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-brand-500 text-white mt-0.5">
-                      <Check className="h-3.5 w-3.5" />
-                    </div>
-                    <span className="text-sm text-slate-300">{benefit}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            <div className="mt-8 bg-slate-900/60 border border-slate-800 p-4 rounded-2xl flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <div className="h-10 w-10 rounded-lg bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center text-indigo-400">
-                  <Layers className="h-5 w-5" />
-                </div>
-                <div>
-                  <span className="text-xs font-semibold text-slate-400 block">Organization Logo</span>
-                  <span className="text-xs text-slate-500 block">Cloudinary Managed</span>
-                </div>
-              </div>
-              <div className="text-[10px] bg-indigo-500/10 text-indigo-400 px-2 py-1 rounded font-semibold">Active</div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ─── ROLE-BASED DASHBOARD LINK CARDS ─── */}
-      <section className="bg-white border-t border-b border-slate-200/60 py-20">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-16 space-y-3">
-            <h2 className="text-3xl font-bold text-slate-900">Role-Based Experience</h2>
-            <p className="text-slate-500 max-w-lg mx-auto text-sm">
-              Customized viewports for everyone in your organization, from operations to final evaluations.
+            <p className="text-slate-500 max-w-2xl mx-auto text-sm">
+              Beyond classroom teaching, {orgName} equips students with direct faculty mentoring, group doubt-clearing rooms, 24/7 AI Tutor assistance, and instant real-time notifications.
             </p>
           </div>
 
           <div className="grid gap-8 lg:grid-cols-3">
-            {/* Card 1 */}
-            <div className="bg-slate-50/50 p-6 rounded-2xl border border-slate-100 flex flex-col justify-between">
+            {/* 1. One-to-One & Group Mentoring Chat */}
+            <div className="rounded-3xl border border-blue-200/80 border-t-4 border-t-blue-500 bg-gradient-to-b from-blue-50/70 via-white to-white p-7 shadow-sm hover:shadow-md transition-all flex flex-col justify-between">
               <div className="space-y-4">
-                <div className="h-10 w-10 bg-blue-50 text-blue-600 rounded-lg flex items-center justify-center">
-                  <Shield className="h-5 w-5" />
+                <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-500 to-cyan-500 text-white shadow-md shadow-blue-500/20">
+                  <MessageSquare className="h-6 w-6" />
                 </div>
-                <h4 className="font-bold text-slate-900">Administrator Dashboard</h4>
-                <p className="text-xs text-slate-500 leading-relaxed">
-                  Oversee all operational entities. Manage student database codes, activate profiles, customize email SMTP, and view audits.
+                <h3 className="text-lg font-bold text-slate-900">
+                  1-on-1 & Group Mentoring Chat
+                </h3>
+                <p className="text-xs text-slate-600 leading-relaxed">
+                  Students connect directly with teachers and batchmates via real-time chat for one-to-one mentoring, group doubt-clearing discussions, and coordinating extra remedial classes.
                 </p>
+                <ul className="space-y-2 pt-1 text-xs text-slate-600">
+                  <li className="flex items-center gap-2">
+                    <Check className="h-4 w-4 text-blue-600 shrink-0" />
+                    Direct 1-on-1 teacher-student mentoring
+                  </li>
+                  <li className="flex items-center gap-2">
+                    <Check className="h-4 w-4 text-blue-600 shrink-0" />
+                    Batch study groups & doubt-clearing sessions
+                  </li>
+                  <li className="flex items-center gap-2">
+                    <Check className="h-4 w-4 text-blue-600 shrink-0" />
+                    Quick coordination for additional extra classes
+                  </li>
+                </ul>
               </div>
-              <div className="mt-6 flex items-center gap-1.5 text-xs font-bold text-blue-600 cursor-pointer hover:underline">
-                Explore Admin Dashboard <ArrowRight className="h-3 w-3" />
-              </div>
+              <button
+                type="button"
+                onClick={() => navigate('/student/login')}
+                className="mt-6 inline-flex items-center gap-1.5 text-xs font-bold text-blue-600 hover:text-blue-700 hover:underline cursor-pointer"
+              >
+                Open Student Chat Portal <ArrowRight className="h-3.5 w-3.5" />
+              </button>
             </div>
 
-            {/* Card 2 */}
-            <div className="bg-slate-50/50 p-6 rounded-2xl border border-slate-100 flex flex-col justify-between">
+            {/* 2. 24/7 AI Tutor Assistant */}
+            <div className="rounded-3xl border border-indigo-200/90 border-t-4 border-t-indigo-600 bg-gradient-to-b from-indigo-50/80 via-white to-white p-7 shadow-sm hover:shadow-md transition-all flex flex-col justify-between">
               <div className="space-y-4">
-                <div className="h-10 w-10 bg-purple-50 text-purple-600 rounded-lg flex items-center justify-center">
-                  <Users className="h-5 w-5" />
+                <div className="flex items-center justify-between">
+                  <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white shadow-md shadow-indigo-500/25">
+                    <Bot className="h-6 w-6" />
+                  </div>
+                  <span className="rounded-full bg-gradient-to-r from-indigo-600 to-violet-600 text-white px-3 py-0.5 text-[10px] font-bold uppercase tracking-wider shadow-xs">
+                    24/7 Available
+                  </span>
                 </div>
-                <h4 className="font-bold text-slate-900">Teacher Dashboard</h4>
-                <p className="text-xs text-slate-500 leading-relaxed">
-                  Log in to record attendance. Update homework descriptions, evaluate results, write student review logs, and chat.
+                <h3 className="text-lg font-bold text-slate-900">
+                  Always-On AI Tutor Support
+                </h3>
+                <p className="text-xs text-slate-600 leading-relaxed">
+                  Even when faculty members are offline or after academy hours, students have an integrated AI Tutor inside chat to explain tough concepts, walk through problem steps, and clear doubts immediately.
                 </p>
+                <div className="rounded-2xl bg-gradient-to-br from-slate-50 to-indigo-50/50 border border-indigo-100 p-3.5 space-y-2 text-[11px]">
+                  <div className="rounded-lg bg-white border border-slate-200/80 px-2.5 py-1.5 text-slate-700 shadow-2xs">
+                    “Can you explain quadratic factorization step by step?”
+                  </div>
+                  <div className="rounded-lg bg-gradient-to-r from-indigo-600 to-violet-600 px-2.5 py-1.5 text-white shadow-xs">
+                    AI Tutor: Sure! Let’s break down ax² + bx + c = 0 into two simple steps…
+                  </div>
+                </div>
               </div>
-              <div className="mt-6 flex items-center gap-1.5 text-xs font-bold text-purple-600 cursor-pointer hover:underline">
-                Explore Teacher Dashboard <ArrowRight className="h-3 w-3" />
-              </div>
+              <button
+                type="button"
+                onClick={() => navigate('/student/login')}
+                className="mt-6 inline-flex items-center gap-1.5 text-xs font-bold text-indigo-600 hover:text-indigo-700 hover:underline cursor-pointer"
+              >
+                Try AI Tutor in Student Portal <ArrowRight className="h-3.5 w-3.5" />
+              </button>
             </div>
 
-            {/* Card 3 */}
-            <div className="bg-slate-50/50 p-6 rounded-2xl border border-slate-100 flex flex-col justify-between">
+            {/* 3. Real-Time Notifications & Sudden Information */}
+            <div className="rounded-3xl border border-amber-200/80 border-t-4 border-t-amber-500 bg-gradient-to-b from-amber-50/70 via-white to-white p-7 shadow-sm hover:shadow-md transition-all flex flex-col justify-between">
               <div className="space-y-4">
-                <div className="h-10 w-10 bg-emerald-50 text-emerald-600 rounded-lg flex items-center justify-center">
-                  <GraduationCap className="h-5 w-5" />
+                <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-amber-500 to-orange-500 text-white shadow-md shadow-amber-500/20">
+                  <Bell className="h-6 w-6" />
                 </div>
-                <h4 className="font-bold text-slate-900">Student Dashboard</h4>
-                <p className="text-xs text-slate-500 leading-relaxed">
-                  Check your monthly attendance scores. Review grades logs, verify status parameters, and change account emails.
+                <h3 className="text-lg font-bold text-slate-900">
+                  Instant Alerts & Announcements
+                </h3>
+                <p className="text-xs text-slate-600 leading-relaxed">
+                  For sudden schedule changes, extra classes, exam notices, fee reminders, or leave approvals, {orgName} broadcasts real-time notifications directly to students and faculty.
                 </p>
+                <ul className="space-y-2 pt-1 text-xs text-slate-600">
+                  <li className="flex items-center gap-2">
+                    <Check className="h-4 w-4 text-amber-600 shrink-0" />
+                    Real-time Socket.IO bell alerts & unread badges
+                  </li>
+                  <li className="flex items-center gap-2">
+                    <Check className="h-4 w-4 text-amber-600 shrink-0" />
+                    Targeted by Campus, Course, Batch, or Student
+                  </li>
+                  <li className="flex items-center gap-2">
+                    <Check className="h-4 w-4 text-amber-600 shrink-0" />
+                    Latest announcements pinned on every dashboard
+                  </li>
+                </ul>
               </div>
-              <div className="mt-6 flex items-center gap-1.5 text-xs font-bold text-emerald-600 cursor-pointer hover:underline">
-                Explore Student Dashboard <ArrowRight className="h-3 w-3" />
-              </div>
+              <button
+                type="button"
+                onClick={() => scrollToSection('portals')}
+                className="mt-6 inline-flex items-center gap-1.5 text-xs font-bold text-amber-700 hover:text-amber-800 hover:underline cursor-pointer"
+              >
+                Access Role Portals <ArrowRight className="h-3.5 w-3.5" />
+              </button>
             </div>
           </div>
         </div>
       </section>
 
-      {/* ─── EFFICIENCY SHOWCASE ─── */}
-      <section className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
-        <div className="grid gap-12 lg:grid-cols-2 lg:items-center">
-          <div className="space-y-6">
-            <h2 className="text-3xl font-bold text-slate-900 leading-tight">
-              Beautiful Dashboard <br /> Built for Efficiency
+      {/* ─── ALL CORE ACADEMY MODULES GRID ─── */}
+      <section id="features" className="bg-gradient-to-b from-slate-50 to-blue-50/40 border-t border-slate-200/70 py-20">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="text-center mb-14 space-y-3">
+            <span className="inline-flex items-center rounded-full bg-blue-50 border border-blue-200 px-3 py-1 text-xs font-bold text-blue-700">
+              All-in-One Suite
+            </span>
+            <h2 className="text-3xl font-bold tracking-tight text-slate-900">
+              Standardized Academy Management Modules
             </h2>
-            <p className="text-slate-500 text-sm leading-relaxed max-w-md">
-              Get a complete overview of your school in real-time with intuitive dashboards and powerful insights.
+            <p className="text-slate-500 max-w-2xl mx-auto text-sm">
+              Every workflow implemented inside {orgName} — built to streamline academics, communication, and administration.
             </p>
           </div>
 
-          <div className="space-y-6">
-            <div className="grid grid-cols-2 gap-4">
-              <div className="bg-white p-4 rounded-xl border border-slate-200/80 shadow-sm flex items-center justify-between">
-                <div>
-                  <span className="text-[10px] text-slate-400 font-bold block uppercase">Total Students</span>
-                  <span className="text-xl font-bold text-slate-900 block mt-1">1,256</span>
-                </div>
-                <div className="h-8 w-8 bg-blue-50 text-blue-600 rounded-lg flex items-center justify-center">
-                  <GraduationCap className="h-4 w-4" />
-                </div>
+          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="bg-white p-6 rounded-2xl border border-slate-200/80 border-t-4 border-t-blue-500 shadow-xs hover:shadow-md hover:-translate-y-0.5 transition-all">
+              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-blue-500 to-blue-600 text-white shadow-xs">
+                <Users className="h-5 w-5" />
               </div>
-
-              <div className="bg-white p-4 rounded-xl border border-slate-200/80 shadow-sm flex items-center justify-between">
-                <div>
-                  <span className="text-[10px] text-slate-400 font-bold block uppercase">Total Teachers</span>
-                  <span className="text-xl font-bold text-slate-900 block mt-1">78</span>
-                </div>
-                <div className="h-8 w-8 bg-purple-50 text-purple-600 rounded-lg flex items-center justify-center">
-                  <Users className="h-4 w-4" />
-                </div>
-              </div>
+              <h3 className="mt-4 font-bold text-slate-900 text-sm">Student & Batch Lifecycle</h3>
+              <p className="mt-2 text-xs text-slate-500 leading-relaxed">
+                Structured admissions, auto-generated IDs, multi-center batch allocation, and active status tracking.
+              </p>
             </div>
 
-            <div className="bg-white p-5 rounded-xl border border-slate-200/80 shadow-sm space-y-4">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-slate-900">Monthly Attendance</span>
-                <span className="text-[10px] text-slate-400">Jan - Jun</span>
+            <div className="bg-white p-6 rounded-2xl border border-slate-200/80 border-t-4 border-t-emerald-500 shadow-xs hover:shadow-md hover:-translate-y-0.5 transition-all">
+              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white shadow-xs">
+                <GraduationCap className="h-5 w-5" />
               </div>
-              <div className="h-20 w-full flex items-end justify-between gap-3 pt-2">
-                <div className="h-[40%] w-full bg-slate-100 rounded-t-sm"></div>
-                <div className="h-[55%] w-full bg-slate-100 rounded-t-sm"></div>
-                <div className="h-[80%] w-full bg-brand-500 rounded-t-sm"></div>
-                <div className="h-[70%] w-full bg-slate-100 rounded-t-sm"></div>
-                <div className="h-[85%] w-full bg-slate-100 rounded-t-sm"></div>
-                <div className="h-[90%] w-full bg-slate-100 rounded-t-sm"></div>
+              <h3 className="mt-4 font-bold text-slate-900 text-sm">Faculty & Curriculum Scope</h3>
+              <p className="mt-2 text-xs text-slate-500 leading-relaxed">
+                Assign subject teachers and batch homeroom leads across programs, courses, levels, and academic years.
+              </p>
+            </div>
+
+            <div className="bg-white p-6 rounded-2xl border border-slate-200/80 border-t-4 border-t-amber-500 shadow-xs hover:shadow-md hover:-translate-y-0.5 transition-all">
+              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-amber-500 to-orange-500 text-white shadow-xs">
+                <Calendar className="h-5 w-5" />
               </div>
+              <h3 className="mt-4 font-bold text-slate-900 text-sm">Attendance & Leave Workflows</h3>
+              <p className="mt-2 text-xs text-slate-500 leading-relaxed">
+                Session-wise daily attendance registers paired with student leave applications, reschedules, and reviews.
+              </p>
+            </div>
+
+            <div className="bg-white p-6 rounded-2xl border border-slate-200/80 border-t-4 border-t-indigo-500 shadow-xs hover:shadow-md hover:-translate-y-0.5 transition-all">
+              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 to-indigo-600 text-white shadow-xs">
+                <FileCheck className="h-5 w-5" />
+              </div>
+              <h3 className="mt-4 font-bold text-slate-900 text-sm">Homework & Extensions</h3>
+              <p className="mt-2 text-xs text-slate-500 leading-relaxed">
+                Assign tasks with attachments, review student submissions, request redos, and manage extension requests.
+              </p>
+            </div>
+
+            <div className="bg-white p-6 rounded-2xl border border-slate-200/80 border-t-4 border-t-purple-500 shadow-xs hover:shadow-md hover:-translate-y-0.5 transition-all">
+              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-purple-500 to-violet-600 text-white shadow-xs">
+                <Award className="h-5 w-5" />
+              </div>
+              <h3 className="mt-4 font-bold text-slate-900 text-sm">Assessments & Report Cards</h3>
+              <p className="mt-2 text-xs text-slate-500 leading-relaxed">
+                Schedule exams, configure evaluation criteria, publish grades, and print official student report cards.
+              </p>
+            </div>
+
+            <div className="bg-white p-6 rounded-2xl border border-slate-200/80 border-t-4 border-t-teal-500 shadow-xs hover:shadow-md hover:-translate-y-0.5 transition-all">
+              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-teal-500 to-emerald-600 text-white shadow-xs">
+                <Wallet className="h-5 w-5" />
+              </div>
+              <h3 className="mt-4 font-bold text-slate-900 text-sm">Fees, Razorpay & Receipts</h3>
+              <p className="mt-2 text-xs text-slate-500 leading-relaxed">
+                Standardized fee assignments, online Razorpay payments, refund tracking, ledger audits, and PDF receipts.
+              </p>
+            </div>
+
+            <div className="bg-white p-6 rounded-2xl border border-slate-200/80 border-t-4 border-t-pink-500 shadow-xs hover:shadow-md hover:-translate-y-0.5 transition-all">
+              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-pink-500 to-rose-500 text-white shadow-xs">
+                <Bot className="h-5 w-5" />
+              </div>
+              <h3 className="mt-4 font-bold text-slate-900 text-sm">Mentoring Chat & AI Tutor</h3>
+              <p className="mt-2 text-xs text-slate-500 leading-relaxed">
+                Live 1-on-1 & group doubt-clearing chat plus an always-available AI Tutor for independent learning.
+              </p>
+            </div>
+
+            <div className="bg-white p-6 rounded-2xl border border-slate-200/80 border-t-4 border-t-cyan-500 shadow-xs hover:shadow-md hover:-translate-y-0.5 transition-all">
+              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-cyan-500 to-sky-600 text-white shadow-xs">
+                <BarChart3 className="h-5 w-5" />
+              </div>
+              <h3 className="mt-4 font-bold text-slate-900 text-sm">Visual Analytics & PDF Reports</h3>
+              <p className="mt-2 text-xs text-slate-500 leading-relaxed">
+                Interactive charts across all three portals with one-click printable institutional and student reports.
+              </p>
             </div>
           </div>
         </div>
       </section>
 
-      {/* ─── BLUE STATS BANNER ─── */}
-      <section className="bg-brand-600 text-white py-12">
+      {/* ─── DYNAMIC PROGRAMS & COURSES CATALOG ─── */}
+      <section id="programs" className="bg-white border-t border-slate-200/60 py-20">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-12">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+            <div>
+              <span className="inline-flex items-center rounded-full bg-indigo-50 border border-indigo-200 px-3 py-0.5 text-xs font-bold uppercase tracking-wider text-indigo-700">
+                Academic Catalog
+              </span>
+              <h2 className="text-3xl font-bold text-slate-900 mt-2">Programs & Courses Offered</h2>
+              <p className="text-sm text-slate-500 mt-1">
+                Live academic structure currently active at {orgName}.
+              </p>
+            </div>
+            <div className="flex items-center gap-3 text-xs font-semibold">
+              <span className="rounded-full bg-indigo-50 border border-indigo-200 px-3.5 py-1 text-indigo-700">
+                {formatStat(stats?.totalPrograms)} Programs
+              </span>
+              <span className="rounded-full bg-emerald-50 border border-emerald-200 px-3.5 py-1 text-emerald-700">
+                {formatStat(stats?.totalCourses)} Courses
+              </span>
+            </div>
+          </div>
+
+          {programs.length > 0 && (
+            <div>
+              <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-4">Academic Programs</h3>
+              <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                {programs.map((prog) => (
+                  <div
+                    key={prog.id}
+                    className="rounded-2xl border border-indigo-100 border-l-4 border-l-indigo-500 bg-gradient-to-br from-indigo-50/40 via-white to-white p-5 hover:shadow-md transition-all"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <h4 className="font-bold text-slate-900">{prog.name}</h4>
+                      <span className="rounded-md bg-indigo-100/80 border border-indigo-200 px-2 py-0.5 text-[11px] font-mono font-bold text-indigo-700">
+                        {prog.code}
+                      </span>
+                    </div>
+                    <p className="mt-2 text-xs text-slate-500 leading-relaxed line-clamp-2">
+                      {prog.description}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          <div>
+            <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-4">Active Courses</h3>
+            {courses.length === 0 ? (
+              <div className="rounded-2xl border border-dashed border-slate-200 bg-slate-50 p-8 text-center text-xs text-slate-400">
+                Courses configured in the admin portal will appear here automatically.
+              </div>
+            ) : (
+              <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                {courses.map((course, idx) => (
+                  <div
+                    key={course.id}
+                    className={`rounded-2xl border border-slate-200 border-t-4 ${
+                      COURSE_TOP_BORDERS[idx % COURSE_TOP_BORDERS.length]
+                    } bg-white p-5 shadow-xs hover:shadow-md transition-all flex flex-col justify-between`}
+                  >
+                    <div>
+                      <div className="flex items-start justify-between gap-2">
+                        <div>
+                          {course.programName && (
+                            <span className="text-[10px] font-bold uppercase tracking-wider text-indigo-600 block mb-0.5">
+                              {course.programName}
+                            </span>
+                          )}
+                          <h4 className="font-bold text-slate-900">{course.name}</h4>
+                        </div>
+                        <span className="rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-mono font-bold text-slate-700">
+                          {course.code}
+                        </span>
+                      </div>
+                      {course.description && (
+                        <p className="mt-2 text-xs text-slate-500 leading-relaxed line-clamp-2">
+                          {course.description}
+                        </p>
+                      )}
+                    </div>
+                    <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-600 font-medium">
+                      <span className="inline-flex items-center gap-1 rounded-md bg-indigo-50 px-2 py-0.5 text-indigo-700">
+                        <Layers className="h-3.5 w-3.5 text-indigo-500" />
+                        {course.levelCount} {course.levelName}
+                      </span>
+                      {course.durationMonths > 0 && (
+                        <span className="inline-flex items-center gap-1 rounded-md bg-emerald-50 px-2 py-0.5 text-emerald-700">
+                          <Clock className="h-3.5 w-3.5 text-emerald-500" />
+                          {course.durationMonths} months
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      </section>
+
+      {/* ─── DYNAMIC CAMPUSES / CENTERS SECTION ─── */}
+      <section id="campuses" className="bg-gradient-to-b from-teal-50/40 via-slate-50 to-white border-t border-slate-200/70 py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-2 gap-8 md:grid-cols-4 text-center">
-            <div className="space-y-1">
-              <div className="text-3xl font-extrabold">5,250+</div>
-              <div className="text-xs text-brand-200 uppercase tracking-wider font-semibold">Students Managed</div>
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+            <div>
+              <span className="inline-flex items-center rounded-full bg-teal-50 border border-teal-200 px-3 py-0.5 text-xs font-bold uppercase tracking-wider text-teal-700">
+                Locations
+              </span>
+              <h2 className="text-3xl font-bold text-slate-900 mt-2">Our Campuses & Learning Centers</h2>
+              <p className="text-sm text-slate-500 mt-1">
+                Active regional centers connected to {orgName}.
+              </p>
             </div>
-            <div className="space-y-1">
-              <div className="text-3xl font-extrabold">98,400+</div>
-              <div className="text-xs text-brand-200 uppercase tracking-wider font-semibold">Attendance Records</div>
+            <span className="self-start sm:self-auto rounded-full bg-teal-50 border border-teal-200 px-3.5 py-1 text-xs font-bold text-teal-700">
+              {formatStat(stats?.activeCenters)} Active Centers
+            </span>
+          </div>
+
+          {centers.length === 0 ? (
+            <div className="rounded-2xl border border-dashed border-slate-200 bg-white p-8 text-center text-xs text-slate-400">
+              Active learning centers added by administration will appear here.
             </div>
-            <div className="space-y-1">
-              <div className="text-3xl font-extrabold">12,850+</div>
-              <div className="text-xs text-brand-200 uppercase tracking-wider font-semibold">Assessments Completed</div>
+          ) : (
+            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              {centers.map((center) => (
+                <div
+                  key={center.id}
+                  className="rounded-2xl border border-teal-100 border-t-4 border-t-teal-500 bg-white p-5 shadow-xs hover:shadow-md transition-all space-y-3"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="flex items-center gap-2.5">
+                      <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-teal-500 to-emerald-600 text-white shadow-xs">
+                        <MapPin className="h-4 w-4" />
+                      </div>
+                      <div>
+                        <h4 className="font-bold text-slate-900 text-sm">{center.name}</h4>
+                        <p className="text-xs text-slate-500">
+                          {[center.city, center.state].filter(Boolean).join(', ') || 'Campus'}
+                        </p>
+                      </div>
+                    </div>
+                    <span className="rounded bg-teal-50 border border-teal-200 px-2 py-0.5 text-[10px] font-mono font-bold text-teal-700">
+                      {center.code}
+                    </span>
+                  </div>
+                  <div className="pt-2.5 border-t border-slate-100 space-y-1.5 text-xs text-slate-600">
+                    <div className="flex items-center gap-2">
+                      <Phone className="h-3.5 w-3.5 text-teal-500" />
+                      <span>{center.phone}</span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <Mail className="h-3.5 w-3.5 text-teal-500" />
+                      <span>{center.email}</span>
+                    </div>
+                  </div>
+                </div>
+              ))}
             </div>
-            <div className="space-y-1">
-              <div className="text-3xl font-extrabold">3,450+</div>
-              <div className="text-xs text-brand-200 uppercase tracking-wider font-semibold">Reports Generated</div>
+          )}
+        </div>
+      </section>
+
+      {/* ─── ROLE-BASED DASHBOARD LINK CARDS ─── */}
+      <section id="portals" className="bg-white border-t border-b border-slate-200/60 py-20">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="text-center mb-14 space-y-3">
+            <h2 className="text-3xl font-bold text-slate-900">Role-Based Portals</h2>
+            <p className="text-slate-500 max-w-lg mx-auto text-sm">
+              Dedicated workspaces with graphical analytics, mentoring tools, and printable reports for every role.
+            </p>
+          </div>
+
+          <div className="grid gap-8 lg:grid-cols-3">
+            <div className="bg-gradient-to-b from-blue-50/70 to-white p-6 rounded-2xl border border-blue-200/80 shadow-xs hover:shadow-md transition-all flex flex-col justify-between">
+              <div className="space-y-4">
+                <div className="h-11 w-11 bg-gradient-to-br from-blue-500 to-indigo-600 text-white rounded-xl flex items-center justify-center shadow-sm">
+                  <Shield className="h-5 w-5" />
+                </div>
+                <h4 className="font-bold text-slate-900">Administrator Portal</h4>
+                <p className="text-xs text-slate-600 leading-relaxed">
+                  Oversee centers, programs, admissions, fee ledgers, Razorpay refunds, broadcasts, and executive PDF reports.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => navigate('/admin/login')}
+                className="mt-6 inline-flex w-fit items-center gap-1.5 rounded-xl bg-blue-600 px-4 py-2 text-xs font-bold text-white shadow-xs hover:bg-blue-700 cursor-pointer transition-colors"
+              >
+                Explore Admin Portal <ArrowRight className="h-3.5 w-3.5" />
+              </button>
+            </div>
+
+            <div className="bg-gradient-to-b from-purple-50/70 to-white p-6 rounded-2xl border border-purple-200/80 shadow-xs hover:shadow-md transition-all flex flex-col justify-between">
+              <div className="space-y-4">
+                <div className="h-11 w-11 bg-gradient-to-br from-purple-500 to-fuchsia-600 text-white rounded-xl flex items-center justify-center shadow-sm">
+                  <Users className="h-5 w-5" />
+                </div>
+                <h4 className="font-bold text-slate-900">Teacher Portal</h4>
+                <p className="text-xs text-slate-600 leading-relaxed">
+                  Mark batch attendance, review homework & extensions, approve leaves, mentor via chat, and enter assessment marks.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => navigate('/teacher/login')}
+                className="mt-6 inline-flex w-fit items-center gap-1.5 rounded-xl bg-purple-600 px-4 py-2 text-xs font-bold text-white shadow-xs hover:bg-purple-700 cursor-pointer transition-colors"
+              >
+                Explore Teacher Portal <ArrowRight className="h-3.5 w-3.5" />
+              </button>
+            </div>
+
+            <div className="bg-gradient-to-b from-emerald-50/70 to-white p-6 rounded-2xl border border-emerald-200/80 shadow-xs hover:shadow-md transition-all flex flex-col justify-between">
+              <div className="space-y-4">
+                <div className="h-11 w-11 bg-gradient-to-br from-emerald-500 to-teal-600 text-white rounded-xl flex items-center justify-center shadow-sm">
+                  <GraduationCap className="h-5 w-5" />
+                </div>
+                <h4 className="font-bold text-slate-900">Student Portal</h4>
+                <p className="text-xs text-slate-600 leading-relaxed">
+                  Track attendance, submit homework, view report cards, pay fees online, chat with mentors, and ask the 24/7 AI Tutor.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => navigate('/student/login')}
+                className="mt-6 inline-flex w-fit items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2 text-xs font-bold text-white shadow-xs hover:bg-emerald-700 cursor-pointer transition-colors"
+              >
+                Explore Student Portal <ArrowRight className="h-3.5 w-3.5" />
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ─── LIVE STATS BANNER ─── */}
+      <section className="bg-gradient-to-r from-brand-700 via-indigo-600 to-violet-700 text-white py-14">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-2 gap-5 md:grid-cols-4 text-center">
+            <div className="rounded-2xl bg-white/10 backdrop-blur-xs border border-white/15 p-5 space-y-1">
+              <div className="text-3xl font-extrabold">{formatStat(stats?.activeStudents)}</div>
+              <div className="text-xs text-indigo-100 uppercase tracking-wider font-semibold">Active Students</div>
+            </div>
+            <div className="rounded-2xl bg-white/10 backdrop-blur-xs border border-white/15 p-5 space-y-1">
+              <div className="text-3xl font-extrabold">{formatStat(stats?.totalAttendanceRecords)}</div>
+              <div className="text-xs text-indigo-100 uppercase tracking-wider font-semibold">Attendance Logs</div>
+            </div>
+            <div className="rounded-2xl bg-white/10 backdrop-blur-xs border border-white/15 p-5 space-y-1">
+              <div className="text-3xl font-extrabold">{formatStat(stats?.assessmentsConducted)}</div>
+              <div className="text-xs text-indigo-100 uppercase tracking-wider font-semibold">Assessments Scheduled</div>
+            </div>
+            <div className="rounded-2xl bg-white/10 backdrop-blur-xs border border-white/15 p-5 space-y-1">
+              <div className="text-3xl font-extrabold">{formatStat(stats?.homeworkAssigned)}</div>
+              <div className="text-xs text-indigo-100 uppercase tracking-wider font-semibold">Homework Assignments</div>
             </div>
           </div>
         </div>
       </section>
 
       {/* ─── FOOTER ─── */}
-      <footer className="bg-slate-900 text-slate-400 py-16 border-t border-slate-800">
+      <footer className="bg-gradient-to-b from-slate-900 to-slate-950 text-slate-400 py-16 border-t border-slate-800">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 grid gap-10 md:grid-cols-4">
           <div className="space-y-4">
-            <div className="flex items-center gap-2 text-white">
-              <GraduationCap className="h-6 w-6 text-brand-500" />
-              <span className="font-bold text-lg">EduCore</span>
+            <div className="flex items-center gap-2.5 text-white">
+              {orgLogo ? (
+                <img src={orgLogo} alt={orgName} className="h-8 w-8 rounded-lg object-cover border border-white/15" />
+              ) : (
+                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-brand-500 to-indigo-600 text-white">
+                  <GraduationCap className="h-5 w-5" />
+                </div>
+              )}
+              <span className="font-bold text-lg">{orgName}</span>
             </div>
-            <p className="text-xs text-slate-500 leading-relaxed">
-              EduCore is a comprehensive school management platform designed to simplify administrative tasks and enhance academic excellence.
+            <p className="text-xs text-slate-400 leading-relaxed">
+              {orgName} is an integrated academy management platform uniting structured curriculum, faculty mentoring, 24/7 AI tutoring, and institutional operations.
             </p>
           </div>
 
           <div className="space-y-3">
             <h5 className="font-bold text-white text-sm">Quick Links</h5>
             <ul className="space-y-2 text-xs">
-              <li className="hover:text-white cursor-pointer">Home</li>
+              <li onClick={() => scrollToSection('top')} className="hover:text-indigo-400 cursor-pointer transition-colors">Home</li>
+              <li onClick={() => scrollToSection('mentoring')} className="hover:text-indigo-400 cursor-pointer transition-colors">Mentoring & AI Tutor</li>
+              <li onClick={() => scrollToSection('features')} className="hover:text-indigo-400 cursor-pointer transition-colors">Modules</li>
+              <li onClick={() => scrollToSection('programs')} className="hover:text-indigo-400 cursor-pointer transition-colors">Programs & Courses</li>
             </ul>
           </div>
 
           <div className="space-y-3">
-            <h5 className="font-bold text-white text-sm">Support</h5>
+            <h5 className="font-bold text-white text-sm">Portals</h5>
             <ul className="space-y-2 text-xs">
-              <li className="hover:text-white cursor-pointer">Help Center</li>
-              <li className="hover:text-white cursor-pointer">Documentation</li>
-              <li className="hover:text-white cursor-pointer">Privacy Policy</li>
-              <li className="hover:text-white cursor-pointer">Terms of Service</li>
+              <li onClick={() => navigate('/admin/login')} className="hover:text-blue-400 cursor-pointer transition-colors">Admin Portal</li>
+              <li onClick={() => navigate('/teacher/login')} className="hover:text-purple-400 cursor-pointer transition-colors">Teacher Portal</li>
+              <li onClick={() => navigate('/student/login')} className="hover:text-emerald-400 cursor-pointer transition-colors">Student Portal</li>
             </ul>
           </div>
 
           <div className="space-y-3">
-            <h5 className="font-bold text-white text-sm">Connect</h5>
+            <h5 className="font-bold text-white text-sm">Contact</h5>
             <ul className="space-y-2 text-xs">
-              <li>support@educore.com</li>
-              <li>+91 98765 43210</li>
+              <li>{primaryCenter?.email || 'accounts@educore.com'}</li>
+              <li>{primaryCenter?.phone || 'Available via Campus Desk'}</li>
+              {primaryCenter && (
+                <li className="text-slate-500">
+                  {primaryCenter.name} — {[primaryCenter.city, primaryCenter.state].filter(Boolean).join(', ')}
+                </li>
+              )}
             </ul>
           </div>
         </div>
 
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 border-t border-slate-800 mt-12 pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-600">
-          <span>&copy; 2024 EduCore. All rights reserved.</span>
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 border-t border-slate-800/80 mt-12 pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
+          <span>&copy; {new Date().getFullYear()} {orgName}. All rights reserved.</span>
         </div>
       </footer>
     </div>

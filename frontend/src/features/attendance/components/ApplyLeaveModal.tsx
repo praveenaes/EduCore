@@ -10,6 +10,8 @@ import {
   rescheduleStudentLeaveApi,
 } from '../../../services/leaveService';
 import type { LeaveType, HalfDaySession, LeaveRequest } from '../../../types/leave';
+import { getHolidayForDate, getHolidayInRange } from '../../../constants/holidays';
+import { findClientLeaveOverlap } from '../../../utils/leaveOverlap';
 
 interface ApplyLeaveModalProps {
   isOpen: boolean;
@@ -17,6 +19,7 @@ interface ApplyLeaveModalProps {
   onSuccess: () => void;
   leave?: LeaveRequest | null;
   mode?: 'apply' | 'edit' | 'reschedule';
+  existingLeaves?: LeaveRequest[];
 }
 
 const LEAVE_TYPE_OPTIONS = [
@@ -32,6 +35,7 @@ export const ApplyLeaveModal: React.FC<ApplyLeaveModalProps> = ({
   onSuccess,
   leave,
   mode = leave ? 'edit' : 'apply',
+  existingLeaves = [],
 }) => {
   const [isHalfDay, setIsHalfDay] = useState(false);
   const [halfDaySession, setHalfDaySession] = useState<HalfDaySession>('firstHalf');
@@ -44,16 +48,20 @@ export const ApplyLeaveModal: React.FC<ApplyLeaveModalProps> = ({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // Today's date string (YYYY-MM-DD) as the minimum allowed date
-  const getTodayDate = () => {
-    const today = new Date();
-    const y = today.getFullYear();
-    const m = String(today.getMonth() + 1).padStart(2, '0');
-    const d = String(today.getDate()).padStart(2, '0');
+  // Local YYYY-MM-DD date helpers (today and +2 days advance window for casual leave)
+  const getOffsetDate = (daysOffset = 0) => {
+    const date = new Date();
+    date.setDate(date.getDate() + daysOffset);
+    const y = date.getFullYear();
+    const m = String(date.getMonth() + 1).padStart(2, '0');
+    const d = String(date.getDate()).padStart(2, '0');
     return `${y}-${m}-${d}`;
   };
 
-  const minDate = getTodayDate();
+  const minDate = getOffsetDate(0);
+  const casualMinDate = getOffsetDate(2);
+  const isCasualRuleActive = mode === 'apply' && type === 'casual';
+  const effectiveMinDate = isCasualRuleActive ? casualMinDate : minDate;
 
   useEffect(() => {
     if (isOpen) {
@@ -91,17 +99,56 @@ export const ApplyLeaveModal: React.FC<ApplyLeaveModalProps> = ({
     onClose();
   };
 
+  const holidayNotice = isHalfDay
+    ? (startDate ? getHolidayForDate(startDate) : undefined)
+    : (startDate && endDate ? getHolidayInRange(startDate, endDate)?.name : undefined);
+
+  const casualAdvanceNotice =
+    isCasualRuleActive && startDate && startDate < casualMinDate
+      ? `Casual leave is pre-planned and must be applied at least 2 days in advance (earliest date: ${casualMinDate}).`
+      : undefined;
+
+  const duplicateNotice = findClientLeaveOverlap(
+    {
+      startDate,
+      endDate: isHalfDay ? startDate : endDate,
+      isHalfDay,
+      halfDaySession: isHalfDay ? halfDaySession : undefined,
+    },
+    existingLeaves,
+    leave?.id,
+  );
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
+
+    if (holidayNotice) {
+      setError(`Cannot request leave: the selected date is a declared school holiday (${holidayNotice}).`);
+      return;
+    }
+
+    if (casualAdvanceNotice) {
+      setError(casualAdvanceNotice);
+      return;
+    }
+
+    if (duplicateNotice) {
+      setError(duplicateNotice);
+      return;
+    }
 
     if (isHalfDay) {
       if (!startDate) {
         setError('Please select a date for the half-day leave.');
         return;
       }
-      if (startDate < minDate) {
-        setError('Leave cannot be applied for past dates.');
+      if (startDate < effectiveMinDate) {
+        setError(
+          isCasualRuleActive
+            ? `Casual leave must be applied at least 2 days in advance (earliest date: ${casualMinDate}).`
+            : 'Leave cannot be applied for past dates.'
+        );
         return;
       }
     } else {
@@ -109,8 +156,12 @@ export const ApplyLeaveModal: React.FC<ApplyLeaveModalProps> = ({
         setError('Please select both start and end dates.');
         return;
       }
-      if (startDate < minDate) {
-        setError('Leave cannot be applied for past dates.');
+      if (startDate < effectiveMinDate) {
+        setError(
+          isCasualRuleActive
+            ? `Casual leave must be applied at least 2 days in advance (earliest date: ${casualMinDate}).`
+            : 'Leave cannot be applied for past dates.'
+        );
         return;
       }
       if (new Date(startDate) > new Date(endDate)) {
@@ -200,6 +251,40 @@ export const ApplyLeaveModal: React.FC<ApplyLeaveModalProps> = ({
           </div>
         )}
 
+        {holidayNotice && (
+          <div className="flex items-start gap-2.5 rounded-xl border border-purple-200 bg-purple-50 p-3 text-xs text-purple-900 animate-in fade-in duration-200">
+            <AlertCircle className="h-4 w-4 text-purple-600 shrink-0 mt-0.5" />
+            <div className="space-y-0.5">
+              <p className="font-bold text-purple-800">
+                Official School Holiday ({holidayNotice})
+              </p>
+              <p className="text-[11px] text-purple-700">
+                School is closed on this day. Attendance is not marked and a leave application is not required.
+              </p>
+            </div>
+          </div>
+        )}
+
+        {!holidayNotice && casualAdvanceNotice && (
+          <div className="flex items-start gap-2.5 rounded-xl border border-blue-200 bg-blue-50 p-3 text-xs text-blue-900 animate-in fade-in duration-200">
+            <AlertCircle className="h-4 w-4 text-blue-600 shrink-0 mt-0.5" />
+            <div className="space-y-0.5">
+              <p className="font-bold text-blue-800">2-Day Advance Notice Required</p>
+              <p className="text-[11px] text-blue-700">{casualAdvanceNotice}</p>
+            </div>
+          </div>
+        )}
+
+        {!holidayNotice && !casualAdvanceNotice && duplicateNotice && (
+          <div className="flex items-start gap-2.5 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900 animate-in fade-in duration-200">
+            <AlertCircle className="h-4 w-4 text-amber-600 shrink-0 mt-0.5" />
+            <div className="space-y-0.5">
+              <p className="font-bold text-amber-800">Duplicate / Overlapping Leave</p>
+              <p className="text-[11px] text-amber-700">{duplicateNotice}</p>
+            </div>
+          </div>
+        )}
+
         {/* Current Approved Dates info banner when rescheduling */}
         {mode === 'reschedule' && leave && (
           <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 p-3.5 text-xs text-emerald-950 space-y-1">
@@ -264,14 +349,14 @@ export const ApplyLeaveModal: React.FC<ApplyLeaveModalProps> = ({
             <Input
               label={mode === 'reschedule' ? 'New Start Date' : 'Start Date'}
               type="date"
-              min={minDate}
+              min={effectiveMinDate}
               value={startDate}
               onChange={(e) => setStartDate(e.target.value)}
             />
             <Input
               label={mode === 'reschedule' ? 'New End Date' : 'End Date'}
               type="date"
-              min={startDate || minDate}
+              min={startDate && startDate >= effectiveMinDate ? startDate : effectiveMinDate}
               value={endDate}
               onChange={(e) => setEndDate(e.target.value)}
             />
@@ -281,7 +366,7 @@ export const ApplyLeaveModal: React.FC<ApplyLeaveModalProps> = ({
             <Input
               label={mode === 'reschedule' ? 'New Date' : 'Date'}
               type="date"
-              min={minDate}
+              min={effectiveMinDate}
               value={startDate}
               onChange={(e) => {
                 setStartDate(e.target.value);
@@ -349,12 +434,19 @@ export const ApplyLeaveModal: React.FC<ApplyLeaveModalProps> = ({
 
         {/* Leave Type (only shown when applying/editing; in reschedule it defaults to original leave type) */}
         {mode !== 'reschedule' && (
-          <Select
-            label="Leave Type"
-            value={type}
-            options={LEAVE_TYPE_OPTIONS}
-            onChange={(e) => setType(e.target.value as LeaveType)}
-          />
+          <div className="space-y-1">
+            <Select
+              label="Leave Type"
+              value={type}
+              options={LEAVE_TYPE_OPTIONS}
+              onChange={(e) => setType(e.target.value as LeaveType)}
+            />
+            {isCasualRuleActive && (
+              <p className="text-[11px] text-blue-700">
+                Pre-planned leave: can only be applied at least 2 days before the leave date (from {casualMinDate}).
+              </p>
+            )}
+          </div>
         )}
 
         {/* Reason */}
@@ -379,7 +471,16 @@ export const ApplyLeaveModal: React.FC<ApplyLeaveModalProps> = ({
           <Button type="button" variant="outline" onClick={handleClose} disabled={isSubmitting}>
             Cancel
           </Button>
-          <Button type="submit" isLoading={isSubmitting}>
+          <Button
+            type="submit"
+            isLoading={isSubmitting}
+            disabled={
+              Boolean(holidayNotice) ||
+              Boolean(casualAdvanceNotice) ||
+              Boolean(duplicateNotice) ||
+              isSubmitting
+            }
+          >
             {submitButtonText}
           </Button>
         </div>

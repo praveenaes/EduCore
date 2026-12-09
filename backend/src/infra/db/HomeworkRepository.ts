@@ -52,12 +52,18 @@ export class HomeworkRepository
     const { page, limit } = pagination;
     const { skip } = PaginationHelper.getSkipAndLimit(page, limit);
 
+    const sortField = filters.sortBy || 'createdAt';
+    const sortDirection = filters.sortOrder === 'asc' ? 1 : -1;
+    const sortQuery: Record<string, any> = filters.sortBy
+      ? { [sortField]: sortDirection }
+      : { dueDate: -1, createdAt: -1 };
+
     const [docs, total] = await Promise.all([
       HomeworkModel.find(query)
         .populate('batchId', 'name')
         .populate('subjectId', 'name code')
         .populate('assignedBy', 'firstName lastName')
-        .sort({ dueDate: -1, createdAt: -1 })
+        .sort(sortQuery)
         .skip(skip)
         .limit(limit),
       HomeworkModel.countDocuments(query),

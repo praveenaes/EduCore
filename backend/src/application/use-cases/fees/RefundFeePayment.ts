@@ -2,13 +2,17 @@ import { injectable, inject } from 'inversify';
 import { TYPES } from '@/config/di/types';
 import { IFeeAssignmentRepository } from '@/domain/repositories/IFeeAssignmentRepository';
 import { IFeePaymentRepository } from '@/domain/repositories/IFeePaymentRepository';
+import { IStudentRepository } from '@/domain/repositories/IStudentRepository';
 import { IPaymentService } from '@/application/ports/services/IPaymentService';
 import { IRefundFeePaymentUseCase } from '@/application/ports/use-cases/fees/IRefundFeePaymentUseCase';
+import { ICreateNotificationUseCase } from '@/application/ports/use-cases/notifications/ICreateNotificationUseCase';
 import {
   RefundFeePaymentDTO,
   RefundFeePaymentResponseDTO,
 } from '@/application/dto/fees/feeDtos';
+import { DeliveryChannel, NotificationTargetType } from '@/domain/enums/NotificationEnums';
 import { BadRequestError, NotFoundError } from '@/shared/errors/AppError';
+import { logger } from '@/infra/logger/logger';
 
 @injectable()
 export class RefundFeePayment implements IRefundFeePaymentUseCase {
@@ -18,7 +22,11 @@ export class RefundFeePayment implements IRefundFeePaymentUseCase {
     @inject(TYPES.FeeAssignmentRepository)
     private _feeRepo: IFeeAssignmentRepository,
     @inject(TYPES.PaymentService)
-    private _paymentService: IPaymentService
+    private _paymentService: IPaymentService,
+    @inject(TYPES.StudentRepository)
+    private _studentRepo: IStudentRepository,
+    @inject(TYPES.CreateNotificationUseCase)
+    private _createNotificationUseCase: ICreateNotificationUseCase
   ) {}
 
   async execute(dto: RefundFeePaymentDTO): Promise<RefundFeePaymentResponseDTO> {
@@ -65,6 +73,32 @@ export class RefundFeePayment implements IRefundFeePaymentUseCase {
       refundStatus: 'approved',
       remarks: dto.reason ? `Refunded: ${dto.reason}` : 'Fee payment refunded',
     });
+
+    const [assignment, student] = await Promise.all([
+      this._feeRepo.findById(payment.feeAssignmentId),
+      this._studentRepo.findById(payment.studentId),
+    ]);
+    const studentUserId = assignment?.userId || student?.userId;
+
+    if (studentUserId && dto.adminUserId) {
+      try {
+        await this._createNotificationUseCase.execute({
+          title: 'Fee Refund Approved',
+          message: `Your refund of ₹${Number(payment.amount).toLocaleString('en-IN')} for ${assignment?.title || 'Fee Payment'} has been approved and processed.`,
+          deliveryChannel: DeliveryChannel.IN_APP,
+          targetType: NotificationTargetType.USER,
+          targetIds: [studentUserId],
+          createdBy: dto.adminUserId,
+          metadata: {
+            entityType: 'fee',
+            entityId: payment.feeAssignmentId,
+            linkUrl: '/student/fees',
+          },
+        });
+      } catch (err) {
+        logger.error('Failed to send refund approval notification to student:', err);
+      }
+    }
 
     return {
       success: true,

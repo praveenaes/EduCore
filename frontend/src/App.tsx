@@ -5,6 +5,7 @@ import { store } from "./app/store";
 import { useAppDispatch, useAppSelector } from "./app/hooks";
 import { loadUser } from "./app/authThunk";
 import { setOrganization, clearOrganization } from "./app/slices/organizationSlice";
+import { fetchChatUnreadCounts, resetChatUnread } from "./app/slices/chatSlice";
 import { AppRoutes } from "./routes/AppRoutes";
 import { tokenService } from "./utils/tokenService";
 import {
@@ -40,8 +41,10 @@ function AppContent() {
     const token = accessToken || tokenService.getToken();
     if (isAuthenticated && token) {
       connectNotificationSocket(token, dispatch, user?.id, user?.role);
+      dispatch(fetchChatUnreadCounts());
     } else {
       disconnectNotificationSocket();
+      dispatch(resetChatUnread());
     }
     return () => {
       disconnectNotificationSocket();

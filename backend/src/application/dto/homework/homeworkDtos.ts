@@ -61,6 +61,8 @@ export interface GetTeacherHomeworksDTO {
   limit?: number;
   search?: string;
   batchId?: string;
+  sortBy?: string;
+  sortOrder?: 'asc' | 'desc';
 }
 
 export interface TeacherHomeworkItemDTO {

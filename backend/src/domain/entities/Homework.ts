@@ -115,26 +115,6 @@ export class Homework {
     this._props.updatedAt = new Date();
   }
 
-  submitStudentSolution(studentId: string, attachments: HomeworkAttachmentProps[], isLate: boolean = false): void {
-    const sub = this._props.submissions.find((s) => s.studentId === studentId);
-    if (sub) {
-      sub.attachments = [...attachments];
-      sub.status = isLate ? 'late' : 'submitted';
-      sub.submittedAt = new Date();
-      this._props.updatedAt = new Date();
-    }
-  }
-
-  reviewStudentSubmission(studentId: string, status: 'verified' | 'redo', remarks?: string): void {
-    const sub = this._props.submissions.find((s) => s.studentId === studentId);
-    if (sub) {
-      sub.status = status;
-      sub.remarks = remarks?.trim();
-      sub.verifiedAt = new Date();
-      this._props.updatedAt = new Date();
-    }
-  }
-
   requestExtension(
     studentId: string,
     reason: string,

@@ -12,6 +12,10 @@ export const getSettingsRoutes = (container: Container): Router => {
   const settingsController = container.get<SettingsController>(TYPES.SettingsController);
 
   router
+    .route(API_ROUTES.SETTINGS.PUBLIC)
+    .get(asyncHandler(settingsController.getPublicLandingData.bind(settingsController)));
+
+  router
     .route(API_ROUTES.SETTINGS.ORGANIZATION)
     .get(asyncHandler(settingsController.getOrganization.bind(settingsController)))
     .put(

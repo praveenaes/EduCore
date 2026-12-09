@@ -1,12 +1,11 @@
-import React, { forwardRef, useState, useEffect } from 'react';
-import { useForm, Controller } from 'react-hook-form';
+import React, { forwardRef, useState } from 'react';
+import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { User, Camera } from 'lucide-react';
 import { Input } from '../../../components/Input';
 import { Select } from '../../../components/Select';
 import { Button } from '../../../components/Button';
-import { SearchableSelect } from '../../../components/SearchableSelect';
-import { GetCountries, GetState } from 'react-country-state-city';
+import { AddressFields } from '../../../components/AddressFields';
 import type { Teacher, CreateTeacherPayload } from '../../../types/teacher';
 import { getPhotoUrl } from '../../../utils/photo';
 import { ConfirmationModal } from '../../../components/ConfirmationModal';
@@ -49,11 +48,6 @@ const TeacherForm = forwardRef<HTMLFormElement, TeacherFormProps>(
     const [shouldRemovePhoto, setShouldRemovePhoto] = useState(false);
     const [showConfirmModal, setShowConfirmModal] = useState(false);
 
-    const [countries, setCountries] = useState<
-      { value: string; label: string; emoji?: string; id: number }[]
-    >([]);
-    const [states, setStates] = useState<{ value: string; label: string; id: number }[]>([]);
-
     const schema = mode === 'create' ? createTeacherSchema : updateTeacherSchema;
 
     const {
@@ -62,6 +56,7 @@ const TeacherForm = forwardRef<HTMLFormElement, TeacherFormProps>(
       control,
       setValue,
       setError,
+      clearErrors,
       formState: { errors },
     } = useForm<CreateTeacherFormValues | UpdateTeacherFormValues>({
       resolver: zodResolver(schema),
@@ -88,55 +83,6 @@ const TeacherForm = forwardRef<HTMLFormElement, TeacherFormProps>(
         country: defaultValues?.country ?? '',
       },
     });
-
-    useEffect(() => {
-      GetCountries().then((data) => {
-        const mapped = data.map((c: any) => ({
-          value: c.name,
-          label: c.name,
-          emoji: c.emoji,
-          id: c.id,
-        }));
-        setCountries(mapped);
-
-        // If in edit mode, load states list for the default country name
-        if (defaultValues?.country) {
-          const match = mapped.find(
-            (c) => c.value.toLowerCase() === defaultValues.country?.toLowerCase()
-          );
-          if (match) {
-            GetState(match.id).then((stateData) => {
-              setStates(
-                stateData.map((s: any) => ({
-                  value: s.name,
-                  label: s.name,
-                  id: s.id,
-                }))
-              );
-            });
-          }
-        }
-      });
-    }, [defaultValues]);
-
-    const handleCountryChange = (selectedCountryName: string) => {
-      setValue('country', selectedCountryName, { shouldValidate: true });
-      setValue('state', '', { shouldValidate: true });
-      setStates([]);
-
-      const match = countries.find((c) => c.value === selectedCountryName);
-      if (match) {
-        GetState(match.id).then((stateData) => {
-          setStates(
-            stateData.map((s: any) => ({
-              value: s.name,
-              label: s.name,
-              id: s.id,
-            }))
-          );
-        });
-      }
-    };
 
     const handlePhotoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
       const file = e.target.files?.[0] ?? null;
@@ -342,49 +288,15 @@ const TeacherForm = forwardRef<HTMLFormElement, TeacherFormProps>(
         </section>
 
         {/* Address */}
-        <section>
-          <h3 className="mb-3 text-xs font-semibold uppercase tracking-wider text-neutral-400">
-            Address
-          </h3>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <Input label="House / Street" error={err.house?.message} {...register('house')} />
-            <Input label="Area" error={err.area?.message} {...register('area')} />
-            <Input label="City" error={err.city?.message} {...register('city')} />
-            <Controller
-              name="state"
-              control={control}
-              render={({ field }) => (
-                <SearchableSelect
-                  label="State"
-                  placeholder="Select State"
-                  value={field.value}
-                  onChange={field.onChange}
-                  options={states}
-                  error={err.state?.message}
-                />
-              )}
-            />
-            <Input
-              label="Postal Code"
-              error={err.postalCode?.message}
-              {...register('postalCode')}
-            />
-            <Controller
-              name="country"
-              control={control}
-              render={({ field }) => (
-                <SearchableSelect
-                  label="Country"
-                  placeholder="Select Country"
-                  value={field.value}
-                  onChange={handleCountryChange}
-                  options={countries}
-                  error={err.country?.message}
-                />
-              )}
-            />
-          </div>
-        </section>
+        <AddressFields
+          register={register}
+          control={control}
+          setValue={setValue}
+          setError={setError}
+          clearErrors={clearErrors}
+          errors={err}
+          initialPostalCode={defaultValues?.postalCode}
+        />
 
         {/* Actions */}
         <div className="flex justify-end gap-3 pt-2 border-t border-neutral-100">

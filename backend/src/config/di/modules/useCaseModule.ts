@@ -16,6 +16,12 @@ import { IGetOrCreateAiChatGroupUseCase } from '@/application/ports/use-cases/ch
 import { GetOrCreateAiChatGroup } from '@/application/use-cases/chat/GetOrCreateAiChatGroup';
 import { IGetCandidateMembersUseCase } from '@/application/ports/use-cases/chat/IGetCandidateMembersUseCase';
 import { GetCandidateMembers } from '@/application/use-cases/chat/GetCandidateMembers';
+import { IGetAdminDashboardUseCase } from '@/application/ports/use-cases/dashboard/IGetAdminDashboardUseCase';
+import { GetAdminDashboard } from '@/application/use-cases/dashboard/GetAdminDashboard';
+import { IGetStudentDashboardUseCase } from '@/application/ports/use-cases/dashboard/IGetStudentDashboardUseCase';
+import { GetStudentDashboard } from '@/application/use-cases/dashboard/GetStudentDashboard';
+import { IGetTeacherDashboardUseCase } from '@/application/ports/use-cases/dashboard/IGetTeacherDashboardUseCase';
+import { GetTeacherDashboard } from '@/application/use-cases/dashboard/GetTeacherDashboard';
 import { ICreateNotificationUseCase } from '@/application/ports/use-cases/notifications/ICreateNotificationUseCase';
 import { CreateNotification } from '@/application/use-cases/notifications/CreateNotification';
 import { IGetUserNotificationsUseCase } from '@/application/ports/use-cases/notifications/IGetUserNotificationsUseCase';
@@ -92,6 +98,7 @@ import { GetTeacherSubjects } from "@/application/use-cases/teachers/GetTeacherS
 
 // Settings Use Cases
 import { GetOrganizationSettings } from "@/application/use-cases/settings/GetOrganizationSettings";
+import { GetPublicLandingData } from "@/application/use-cases/settings/GetPublicLandingData";
 import { UpdateOrganizationSettings } from "@/application/use-cases/settings/UpdateOrganizationSettings";
 import { GetMySettings } from "@/application/use-cases/settings/GetMySettings";
 import { UpdateMyProfilePhoto } from "@/application/use-cases/settings/UpdateMyProfilePhoto";
@@ -101,6 +108,7 @@ import { VerifyEmailChangeOtp } from "@/application/use-cases/auth/VerifyEmailCh
 import { ChangeEmail } from "@/application/use-cases/auth/ChangeEmail";
 
 import { IGetOrganizationSettings } from "@/application/ports/use-cases/settings/IGetOrganizationSettingsUseCase";
+import { IGetPublicLandingDataUseCase } from "@/application/ports/use-cases/settings/IGetPublicLandingDataUseCase";
 import { IUpdateOrganizationSettings } from "@/application/ports/use-cases/settings/IUpdateOrganizationSettingsUseCase";
 import { IGetMySettings } from "@/application/ports/use-cases/settings/IGetMySettingsUseCase";
 import { IUpdateMyProfilePhoto } from "@/application/ports/use-cases/settings/IUpdateMyProfilePhotoUseCase";
@@ -170,8 +178,6 @@ import { DeleteBatch } from "@/application/use-cases/batches/DeleteBatch";
 
 import { IGetBatchAttendanceUseCase } from "@/application/ports/use-cases/attendance/IGetBatchAttendanceUseCase";
 import { GetBatchAttendance } from "@/application/use-cases/attendance/GetBatchAttendance";
-import { ICreateBatchAttendanceUseCase } from "@/application/ports/use-cases/attendance/ICreateBatchAttendanceUseCase";
-import { CreateBatchAttendance } from "@/application/use-cases/attendance/CreateBatchAttendance";
 import { IUpdateBatchAttendanceUseCase } from "@/application/ports/use-cases/attendance/IUpdateBatchAttendanceUseCase";
 import { UpdateBatchAttendance } from "@/application/use-cases/attendance/UpdateBatchAttendance";
 import { IGetStudentAttendanceUseCase } from "@/application/ports/use-cases/attendance/IGetStudentAttendanceUseCase";
@@ -284,6 +290,10 @@ import { RejectFeeRefund } from "@/application/use-cases/fees/RejectFeeRefund";
 export const useCaseModule = new ContainerModule((bind) => {
   bind<IGetOrganizationSettings>(TYPES.GetOrganizationSettingsUseCase)
     .to(GetOrganizationSettings)
+    .inSingletonScope();
+
+  bind<IGetPublicLandingDataUseCase>(TYPES.GetPublicLandingDataUseCase)
+    .to(GetPublicLandingData)
     .inSingletonScope();
 
   bind<IUpdateOrganizationSettings>(TYPES.UpdateOrganizationSettingsUseCase)
@@ -512,9 +522,6 @@ export const useCaseModule = new ContainerModule((bind) => {
   bind<IGetBatchAttendanceUseCase>(TYPES.GetBatchAttendanceUseCase)
     .to(GetBatchAttendance)
     .inSingletonScope();
-  bind<ICreateBatchAttendanceUseCase>(TYPES.CreateBatchAttendanceUseCase)
-    .to(CreateBatchAttendance)
-    .inSingletonScope();
   bind<IUpdateBatchAttendanceUseCase>(TYPES.UpdateBatchAttendanceUseCase)
     .to(UpdateBatchAttendance)
     .inSingletonScope();
@@ -731,5 +738,15 @@ export const useCaseModule = new ContainerModule((bind) => {
     .inSingletonScope();
   bind<IGetCandidateMembersUseCase>(TYPES.GetCandidateMembersUseCase)
     .to(GetCandidateMembers)
+    .inSingletonScope();
+
+  bind<IGetAdminDashboardUseCase>(TYPES.GetAdminDashboardUseCase)
+    .to(GetAdminDashboard)
+    .inSingletonScope();
+  bind<IGetStudentDashboardUseCase>(TYPES.GetStudentDashboardUseCase)
+    .to(GetStudentDashboard)
+    .inSingletonScope();
+  bind<IGetTeacherDashboardUseCase>(TYPES.GetTeacherDashboardUseCase)
+    .to(GetTeacherDashboard)
     .inSingletonScope();
 });

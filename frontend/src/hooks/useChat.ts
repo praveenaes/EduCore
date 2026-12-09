@@ -1,5 +1,10 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
-import { useAppSelector } from '../app/hooks';
+import { useAppDispatch, useAppSelector } from '../app/hooks';
+import {
+  setGroupUnreadCounts,
+  clearGroupUnread,
+  setActiveChatGroupId,
+} from '../app/slices/chatSlice';
 import { tokenService } from '../utils/tokenService';
 import type {
   ChatGroup,
@@ -20,10 +25,12 @@ import {
   joinChatGroup,
   leaveChatGroup,
   sendChatTyping,
+  markChatGroupRead,
   disconnectChatSocket,
 } from '../services/chatSocket';
 
 export const useChat = () => {
+  const dispatch = useAppDispatch();
   const user = useAppSelector((state) => state.auth.user);
   const accessToken = useAppSelector((state) => state.auth.accessToken);
   const token = accessToken || tokenService.getToken() || '';
@@ -50,6 +57,7 @@ export const useChat = () => {
       const res = await getMyChatGroupsApi();
       const freshGroups: ChatGroup[] = res.data.data.groups;
       setGroups(freshGroups);
+      dispatch(setGroupUnreadCounts(freshGroups));
       if (activeGroupRef.current) {
         const freshActive = freshGroups.find((g) => g.id === activeGroupRef.current?.id);
         if (freshActive) {
@@ -68,6 +76,7 @@ export const useChat = () => {
       setLoadingMessages(true);
       const res = await getGroupMessagesApi(groupId, { page: 1, limit: 50 });
       setMessages(res.data.data.messages);
+      dispatch(clearGroupUnread(groupId));
     } catch (err) {
       console.error('Failed to load group messages', err);
     } finally {
@@ -86,12 +95,13 @@ export const useChat = () => {
       }
 
       setActiveGroup(group);
+      dispatch(setActiveChatGroupId(group.id));
       joinChatGroup(group.id);
       setTypingUsers([]);
       setIsAiGenerating(false);
       loadMessages(group.id);
     },
-    [loadMessages]
+    [dispatch, loadMessages]
   );
 
 
@@ -122,6 +132,9 @@ export const useChat = () => {
           });
           if (message.isAi || message.senderId === 'ai') {
             setIsAiGenerating(false);
+          }
+          if (message.isAi || message.senderId !== currentUserId) {
+            markChatGroupRead(message.groupId);
           }
         }
     
@@ -163,6 +176,7 @@ export const useChat = () => {
         if (activeGroupRef.current?.id === data.groupId) {
           setMessages([]);
         }
+        dispatch(clearGroupUnread(data.groupId));
         setGroups((prev) =>
           prev.map((g) => {
             if (g.id === data.groupId) {
@@ -179,9 +193,10 @@ export const useChat = () => {
       if (activeGroupRef.current) {
         leaveChatGroup(activeGroupRef.current.id);
       }
+      dispatch(setActiveChatGroupId(null));
       disconnectChatSocket();
     };
-  }, [token, user?.id, currentUserId, loadGroups]);
+  }, [token, user?.id, currentUserId, loadGroups, dispatch]);
 
 
 
@@ -275,6 +290,7 @@ export const useChat = () => {
   const clearChat = async (groupId: string) => {
     try {
       await clearGroupMessagesApi(groupId);
+      dispatch(clearGroupUnread(groupId));
       if (activeGroupRef.current?.id === groupId) {
         setMessages([]);
       }

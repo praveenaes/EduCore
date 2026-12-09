@@ -14,7 +14,19 @@ export const feeAssignmentSchema = z
       .refine((val) => !isNaN(Number(val)) && Number(val) > 0, {
         message: 'Amount must be greater than 0',
       }),
-    dueDate: z.string().min(1, 'Due date is required'),
+    dueDate: z
+      .string()
+      .min(1, 'Due date is required')
+      .refine(
+        (val) => {
+          if (!val) return true;
+          const selected = new Date(`${val}T00:00:00`);
+          const today = new Date();
+          today.setHours(0, 0, 0, 0);
+          return !isNaN(selected.getTime()) && selected >= today;
+        },
+        { message: 'Due date cannot be in the past' }
+      ),
     remarks: z.string().trim().max(500, 'Remarks cannot exceed 500 characters').optional(),
     audience: z.enum(['batch', 'center', 'course', 'student']),
     batchIds: z.array(z.string()).optional(),

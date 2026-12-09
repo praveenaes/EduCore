@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Send, Bell, AlertTriangle } from 'lucide-react';
+import { Send, Bell, AlertTriangle, CheckCheck, Calendar, Clock } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 import { Button } from '../../components/Button';
 import { SearchBox } from '../../components/SearchBox';
 import { Table, type TableColumn } from '../../components/Table';
@@ -10,15 +11,23 @@ import { Modal } from '../../components/Modal';
 import { Input } from '../../components/Input';
 import { Select } from '../../components/Select';
 import { Badge } from '../../components/Badge';
+import { NotificationTypeIcon, isAlertNotification } from '../../components/NotificationTypeIcon';
 import { usePagination } from '../../hooks/usePagination';
 import {
+  getMyNotificationsApi,
   getSentNotificationsApi,
   createNotificationApi,
+  markNotificationAsReadApi,
+  markAllNotificationsAsReadApi,
 } from '../../services/notificationService';
 import { getCentersApi } from '../../services/centerService';
 import { getCoursesApi } from '../../services/courseService';
 import { getBatchesApi } from '../../services/batchService';
-import type { DeliveryChannel, NotificationTargetType } from '../../types/notification';
+import type {
+  DeliveryChannel,
+  NotificationItem,
+  NotificationTargetType,
+} from '../../types/notification';
 
 const PAGE_LIMIT = 5;
 
@@ -36,6 +45,16 @@ const NOTIFICATION_TITLE_PRESETS = [
 ];
 
 export const AdminNotificationsPage: React.FC = () => {
+  const navigate = useNavigate();
+  const [activeTab, setActiveTab] = useState<'inbox' | 'sent'>('inbox');
+
+  const [inboxNotifications, setInboxNotifications] = useState<NotificationItem[]>([]);
+  const [unreadCount, setUnreadCount] = useState(0);
+  const inboxPagination = usePagination({ initialLimit: PAGE_LIMIT });
+  const [inboxSearch, setInboxSearch] = useState('');
+  const [isInboxLoading, setIsInboxLoading] = useState(false);
+  const [inboxError, setInboxError] = useState<string | null>(null);
+
   const [notifications, setNotifications] = useState<any[]>([]);
   const pagination = usePagination({ initialLimit: PAGE_LIMIT });
   const { page, limit, setPaginationData, totalPages, setPage } = pagination;
@@ -57,6 +76,29 @@ export const AdminNotificationsPage: React.FC = () => {
   const [centers, setCenters] = useState<any[]>([]);
   const [courses, setCourses] = useState<any[]>([]);
   const [batches, setBatches] = useState<any[]>([]);
+
+  const loadInboxNotifications = useCallback(async () => {
+    setIsInboxLoading(true);
+    setInboxError(null);
+    try {
+      const response = await getMyNotificationsApi({
+        page: inboxPagination.page,
+        limit: inboxPagination.limit,
+        search: inboxSearch,
+        sortBy: 'createdAt',
+        sortOrder: 'desc',
+      });
+      const data = response.data.data;
+      setInboxNotifications(data.recipients || []);
+      setUnreadCount(data.unreadCount || 0);
+      const total = data.total || 0;
+      inboxPagination.setPaginationData(total, Math.ceil(total / inboxPagination.limit) || 1);
+    } catch (err: any) {
+      setInboxError(err.response?.data?.message || 'Failed to load received alerts');
+    } finally {
+      setIsInboxLoading(false);
+    }
+  }, [inboxPagination.page, inboxPagination.limit, inboxSearch, inboxPagination.setPaginationData]);
 
   const loadSentNotifications = useCallback(async () => {
     setIsLoading(true);
@@ -80,8 +122,35 @@ export const AdminNotificationsPage: React.FC = () => {
   }, [page, limit, setPaginationData]);
 
   useEffect(() => {
-    loadSentNotifications();
-  }, [loadSentNotifications]);
+    if (activeTab === 'inbox') {
+      loadInboxNotifications();
+    } else {
+      loadSentNotifications();
+    }
+  }, [activeTab, loadInboxNotifications, loadSentNotifications]);
+
+  const handleMarkAsRead = async (item: NotificationItem) => {
+    if (item.status === 'READ') return;
+    try {
+      await markNotificationAsReadApi(item.id || item.notificationId);
+      setInboxNotifications((prev) =>
+        prev.map((n) => (n.id === item.id ? { ...n, status: 'READ' } : n))
+      );
+      setUnreadCount((prev) => Math.max(0, prev - 1));
+    } catch (err) {
+      console.error('Failed to mark notification as read', err);
+    }
+  };
+
+  const handleMarkAllAsRead = async () => {
+    try {
+      await markAllNotificationsAsReadApi();
+      setInboxNotifications((prev) => prev.map((n) => ({ ...n, status: 'READ' })));
+      setUnreadCount(0);
+    } catch (err) {
+      console.error('Failed to mark all as read', err);
+    }
+  };
 
   useEffect(() => {
     if (showModal) {
@@ -140,6 +209,7 @@ export const AdminNotificationsPage: React.FC = () => {
         targetIds: selectedTargetId ? [selectedTargetId] : [],
       });
       setShowModal(false);
+      setActiveTab('sent');
       loadSentNotifications();
     } catch (err: any) {
       setFormError(err.response?.data?.message || 'Failed to send notification');
@@ -219,53 +289,184 @@ export const AdminNotificationsPage: React.FC = () => {
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-neutral-900">Notifications</h1>
           <p className="text-sm text-neutral-500">
-            Broadcast announcements and view delivery history.
+            View fee and system alerts, broadcast announcements, and check delivery history.
           </p>
         </div>
-        <Button onClick={handleOpenModal} className="flex items-center gap-2">
-          <Send className="h-4 w-4" />
-          Send Notification
-        </Button>
-      </div>
-
-      <div className="flex items-center justify-between gap-4">
-        <div className="w-full sm:w-72">
-          <SearchBox value={search} onChange={setSearch} placeholder="Search sent notices..." />
-        </div>
-      </div>
-
-      {isLoading ? (
-        <div className="rounded-2xl border border-neutral-200 bg-white p-12 text-center text-sm text-neutral-400">
-          Loading notifications...
-        </div>
-      ) : error ? (
-        <ErrorState message={error} onRetry={loadSentNotifications} />
-      ) : filteredNotifications.length === 0 ? (
-        <EmptyState
-          title="No notifications sent"
-          description="Send your first announcement to students and staff."
-          action={
-            <Button onClick={handleOpenModal} className="flex items-center gap-2">
-              <Bell className="h-4 w-4" />
-              Send Notification
+        <div className="flex items-center gap-2">
+          {activeTab === 'inbox' && unreadCount > 0 && (
+            <Button variant="outline" onClick={handleMarkAllAsRead} className="flex items-center gap-2">
+              <CheckCheck className="h-4 w-4" />
+              Mark all read
             </Button>
-          }
-        />
-      ) : (
-        <div className="rounded-2xl border border-neutral-200 bg-white overflow-hidden shadow-xs">
-          <Table
-            columns={columns}
-            data={filteredNotifications}
-            keyExtractor={(row: any) => row.id}
-          />
+          )}
+          <Button onClick={handleOpenModal} className="flex items-center gap-2">
+            <Send className="h-4 w-4" />
+            Send Notification
+          </Button>
         </div>
-      )}
+      </div>
 
-      {/* Pagination */}
-      {filteredNotifications.length > 0 && !isLoading && (
-        <div className="mt-auto pt-6">
-          <Pagination currentPage={page} totalPages={totalPages} onPageChange={setPage} />
+      <div className="border-b border-neutral-200">
+        <nav className="flex gap-6">
+          <button
+            onClick={() => setActiveTab('inbox')}
+            className={`pb-3 text-sm font-medium border-b-2 transition-colors cursor-pointer ${
+              activeTab === 'inbox'
+                ? 'border-brand-600 text-brand-600'
+                : 'border-transparent text-neutral-500 hover:text-neutral-700'
+            }`}
+          >
+            Received Alerts {unreadCount > 0 && `(${unreadCount})`}
+          </button>
+          <button
+            onClick={() => setActiveTab('sent')}
+            className={`pb-3 text-sm font-medium border-b-2 transition-colors cursor-pointer ${
+              activeTab === 'sent'
+                ? 'border-brand-600 text-brand-600'
+                : 'border-transparent text-neutral-500 hover:text-neutral-700'
+            }`}
+          >
+            Sent Announcements
+          </button>
+        </nav>
+      </div>
+
+      {activeTab === 'inbox' ? (
+        <div className="space-y-4">
+          <div className="w-full sm:w-72">
+            <SearchBox
+              value={inboxSearch}
+              onChange={setInboxSearch}
+              placeholder="Search received alerts..."
+            />
+          </div>
+
+          {isInboxLoading ? (
+            <div className="rounded-2xl border border-neutral-200 bg-white p-12 text-center text-sm text-neutral-400">
+              Loading alerts...
+            </div>
+          ) : inboxError ? (
+            <ErrorState message={inboxError} onRetry={loadInboxNotifications} />
+          ) : inboxNotifications.length === 0 ? (
+            <EmptyState
+              title="No alerts received"
+              description="Fee payment confirmations and refund requests will appear here."
+            />
+          ) : (
+            <div className="divide-y divide-neutral-100 rounded-2xl border border-neutral-200 bg-white overflow-hidden shadow-xs">
+              {inboxNotifications.map((item) => {
+                const isUnread = item.status !== 'READ';
+                const isAlert = isAlertNotification(item.notificationTitle);
+
+                return (
+                  <div
+                    key={item.id}
+                    onClick={() => {
+                      if (isUnread) handleMarkAsRead(item);
+                      if (item.metadata?.linkUrl) navigate(item.metadata.linkUrl);
+                    }}
+                    className={`flex items-start justify-between p-4 transition-colors cursor-pointer ${
+                      isUnread ? 'bg-blue-50/40 hover:bg-blue-50/60' : 'bg-white hover:bg-neutral-50/60'
+                    }`}
+                  >
+                    <div className="flex items-start gap-3">
+                      <div className="mt-0.5 shrink-0">
+                        <NotificationTypeIcon title={item.notificationTitle} />
+                      </div>
+                      <div className="space-y-1">
+                        <div className="flex items-center gap-2">
+                          <h4 className={`text-sm ${isUnread ? 'font-semibold text-neutral-900' : 'font-medium text-neutral-700'}`}>
+                            {item.notificationTitle || 'Notification'}
+                          </h4>
+                          {isAlert && <Badge variant="danger">Alert</Badge>}
+                          {isUnread && <Badge variant="info">New</Badge>}
+                        </div>
+                        <p className="text-sm text-neutral-600 whitespace-pre-line">
+                          {item.notificationMessage}
+                        </p>
+                        <div className="flex items-center gap-4 text-xs text-neutral-400">
+                          {item.creatorName && <span>From: {item.creatorName}</span>}
+                          <span className="flex items-center gap-1">
+                            <Calendar className="h-3 w-3" />
+                            {item.notificationCreatedAt ? new Date(item.notificationCreatedAt).toLocaleDateString() : ''}
+                          </span>
+                          <span className="flex items-center gap-1">
+                            <Clock className="h-3 w-3" />
+                            {item.notificationCreatedAt ? new Date(item.notificationCreatedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : ''}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                    {isUnread && (
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleMarkAsRead(item);
+                        }}
+                      >
+                        Mark Read
+                      </Button>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          )}
+
+          {inboxPagination.totalPages > 1 && (
+            <div className="p-4">
+              <Pagination
+                currentPage={inboxPagination.page}
+                totalPages={inboxPagination.totalPages}
+                onPageChange={inboxPagination.setPage}
+              />
+            </div>
+          )}
         </div>
+      ) : (
+        <>
+          <div className="flex items-center justify-between gap-4">
+            <div className="w-full sm:w-72">
+              <SearchBox value={search} onChange={setSearch} placeholder="Search sent notices..." />
+            </div>
+          </div>
+
+          {isLoading ? (
+            <div className="rounded-2xl border border-neutral-200 bg-white p-12 text-center text-sm text-neutral-400">
+              Loading notifications...
+            </div>
+          ) : error ? (
+            <ErrorState message={error} onRetry={loadSentNotifications} />
+          ) : filteredNotifications.length === 0 ? (
+            <EmptyState
+              title="No notifications sent"
+              description="Send your first announcement to students and staff."
+              action={
+                <Button onClick={handleOpenModal} className="flex items-center gap-2">
+                  <Bell className="h-4 w-4" />
+                  Send Notification
+                </Button>
+              }
+            />
+          ) : (
+            <div className="rounded-2xl border border-neutral-200 bg-white overflow-hidden shadow-xs">
+              <Table
+                columns={columns}
+                data={filteredNotifications}
+                keyExtractor={(row: any) => row.id}
+              />
+            </div>
+          )}
+
+          {/* Pagination */}
+          {filteredNotifications.length > 0 && !isLoading && (
+            <div className="mt-auto pt-6">
+              <Pagination currentPage={page} totalPages={totalPages} onPageChange={setPage} />
+            </div>
+          )}
+        </>
       )}
 
 {/* create notification */}
@@ -319,7 +520,7 @@ export const AdminNotificationsPage: React.FC = () => {
                 placeholder="Write your announcement message here..."
                 value={message}
                 onChange={(e) => setMessage(e.target.value)}
-                required
+                
               />
             </div>
 

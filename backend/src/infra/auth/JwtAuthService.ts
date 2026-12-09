@@ -19,32 +19,32 @@ export class JwtAuthService implements IAuthService {
   }
 
   generateAccessToken(userId: string, email: string, role: string): string {
-    return jwt.sign({ userId, email, role }, ENV.JWT_SECRET, {
+    return jwt.sign({ userId, email, role }, ENV.JWT_SECRET || "default_jwt_secret", {
       expiresIn: ENV.JWT_ACCESS_EXPIRATION as SignOptions["expiresIn"],
     });
   }
 
   generateRefreshToken(userId: string, email: string, role: string): string {
-    return jwt.sign({ userId, email, role }, ENV.JWT_SECRET, {
+    return jwt.sign({ userId, email, role }, ENV.JWT_SECRET || "default_jwt_secret", {
       expiresIn: ENV.JWT_REFRESH_EXPIRATION as SignOptions["expiresIn"],
     });
   }
 
   generateResetToken(email: string, role: string): string {
-    return jwt.sign({ email, role, purpose: "password-reset" }, ENV.JWT_SECRET, {
+    return jwt.sign({ email, role, purpose: "password-reset" }, ENV.JWT_SECRET || "default_jwt_secret", {
       expiresIn: ENV.RESET_PASS_TOKEN_EXPIRY as SignOptions["expiresIn"],
     });
   }
 
   generateEmailChangeToken(userId: string, email: string): string {
-    return jwt.sign({ userId, email, purpose: "email-change" }, ENV.JWT_SECRET, {
+    return jwt.sign({ userId, email, purpose: "email-change" }, ENV.JWT_SECRET || "default_jwt_secret", {
       expiresIn: "15m",
     });
   }
 
   verifyToken(token: string): JwtPayload | null {
     try {
-      const decoded = jwt.verify(token, ENV.JWT_SECRET);
+      const decoded = jwt.verify(token, ENV.JWT_SECRET || "default_jwt_secret");
       if (typeof decoded === "string") return null;
       return decoded;
     } catch {

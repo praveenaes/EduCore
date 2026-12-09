@@ -62,6 +62,18 @@ export const TeacherNotificationsPage: React.FC = () => {
   const [sentSearch, setSentSearch] = useState('');
   const [isSentLoading, setIsSentLoading] = useState(false);
   const [sentError, setSentError] = useState<string | null>(null);
+  const [sentSortBy, setSentSortBy] = useState<string>('createdAt');
+  const [sentSortOrder, setSentSortOrder] = useState<'asc' | 'desc'>('desc');
+
+  const handleSentSort = (field: string) => {
+    if (sentSortBy === field) {
+      setSentSortOrder(sentSortOrder === 'asc' ? 'desc' : 'asc');
+    } else {
+      setSentSortBy(field);
+      setSentSortOrder('asc');
+    }
+    sentPagination.resetPage();
+  };
 
   const [showModal, setShowModal] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -105,8 +117,8 @@ export const TeacherNotificationsPage: React.FC = () => {
       const response = await getSentNotificationsApi({
         page: sentPagination.page,
         limit: sentPagination.limit,
-        sortBy: 'createdAt',
-        sortOrder: 'desc',
+        sortBy: sentSortBy,
+        sortOrder: sentSortOrder,
       });
       const data = response.data.data;
       setSentNotifications(data.notifications || []);
@@ -117,7 +129,7 @@ export const TeacherNotificationsPage: React.FC = () => {
     } finally {
       setIsSentLoading(false);
     }
-  }, [sentPagination.page, sentPagination.limit, sentPagination.setPaginationData]);
+  }, [sentPagination.page, sentPagination.limit, sentSortBy, sentSortOrder, sentPagination.setPaginationData]);
 
   useEffect(() => {
     if (activeTab === 'inbox') {
@@ -216,6 +228,7 @@ export const TeacherNotificationsPage: React.FC = () => {
   const sentColumns: TableColumn<any>[] = [
     {
       header: 'Title',
+      sortField: 'title',
       accessor: (row: any) => (
         <div className="flex flex-col gap-0.5">
           <div className="flex items-center gap-2">
@@ -244,6 +257,7 @@ export const TeacherNotificationsPage: React.FC = () => {
     },
     {
       header: 'Sent Date',
+      sortField: 'createdAt',
       accessor: (row: any) => (
         <span className="text-xs text-neutral-500">
           {new Date(row.createdAt).toLocaleDateString()}
@@ -433,6 +447,9 @@ export const TeacherNotificationsPage: React.FC = () => {
                 columns={sentColumns}
                 data={filteredSentNotifications}
                 keyExtractor={(row: any) => row.id}
+                sortBy={sentSortBy}
+                sortOrder={sentSortOrder}
+                onSort={handleSentSort}
               />
               {sentPagination.totalPages > 1 && (
                 <div className="border-t border-neutral-100 p-4">

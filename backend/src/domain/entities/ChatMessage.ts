@@ -51,25 +51,6 @@ export class ChatMessage {
   get createdAt(): Date | undefined { return this._props.createdAt; }
   get updatedAt(): Date | undefined { return this._props.updatedAt; }
 
-  markReadBy(userId: string): void {
-    const uidStr = String(userId);
-    if (!this._props.readBy.includes(uidStr)) {
-      this._props.readBy.push(uidStr);
-      this._props.updatedAt = new Date();
-    }
-  }
-
-  isReadBy(userId: string): boolean {
-    return this._props.readBy.includes(String(userId));
-  }
-
-  markDeleted(): void {
-    this._props.isDeleted = true;
-    this._props.message = 'This message was deleted';
-    this._props.attachmentUrl = undefined;
-    this._props.updatedAt = new Date();
-  }
-
   static createNew(props: {
     groupId: string;
     senderId: string;

@@ -2,13 +2,9 @@ import { Response } from 'express';
 import { injectable, inject } from 'inversify';
 import { TYPES } from '@/config/di/types';
 import { IGetBatchAttendanceUseCase } from '@/application/ports/use-cases/attendance/IGetBatchAttendanceUseCase';
-import { ICreateBatchAttendanceUseCase } from '@/application/ports/use-cases/attendance/ICreateBatchAttendanceUseCase';
 import { IUpdateBatchAttendanceUseCase } from '@/application/ports/use-cases/attendance/IUpdateBatchAttendanceUseCase';
 import { IGetStudentAttendanceUseCase } from '@/application/ports/use-cases/attendance/IGetStudentAttendanceUseCase';
-import {
-  createBatchAttendanceSchema,
-  updateBatchAttendanceSchema,
-} from '../../validators/attendanceValidators';
+import { updateBatchAttendanceSchema } from '../../validators/attendanceValidators';
 import { ValidationError } from '@/shared/errors/AppError';
 import { ERROR_MESSAGES } from '@/presentation/constants/messages';
 import { ResponseHelper } from '../../helpers/ResponseHelper';
@@ -19,8 +15,6 @@ export class AttendanceController {
   constructor(
     @inject(TYPES.GetBatchAttendanceUseCase)
     private _getBatchAttendanceUseCase: IGetBatchAttendanceUseCase,
-    @inject(TYPES.CreateBatchAttendanceUseCase)
-    private _createBatchAttendanceUseCase: ICreateBatchAttendanceUseCase,
     @inject(TYPES.UpdateBatchAttendanceUseCase)
     private _updateBatchAttendanceUseCase: IUpdateBatchAttendanceUseCase,
     @inject(TYPES.GetStudentAttendanceUseCase)
@@ -43,24 +37,6 @@ export class AttendanceController {
     });
 
     ResponseHelper.success(res, 'Batch attendance retrieved successfully', result, 200);
-  };
-
-  createBatchAttendance = async (
-    req: AuthenticatedRequest,
-    res: Response
-  ): Promise<void> => {
-    const userId = req.user!.id;
-    const parsed = createBatchAttendanceSchema.safeParse(req.body);
-    if (!parsed.success) {
-      throw new ValidationError(ERROR_MESSAGES.VALIDATION_ERROR);
-    }
-
-    const result = await this._createBatchAttendanceUseCase.execute({
-      ...parsed.data,
-      userId,
-    });
-
-    ResponseHelper.created(res, 'Batch attendance created successfully', result);
   };
 
   updateBatchAttendance = async (

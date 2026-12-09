@@ -205,7 +205,9 @@ const CenterForm = forwardRef<HTMLFormElement, CenterFormProps>(
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
             <Input
               label="Phone"
-              placeholder="+91 9876543210"
+              type="tel"
+              maxLength={10}
+              placeholder="9876543210"
               error={errors.phone?.message}
               {...register('phone')}
             />

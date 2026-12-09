@@ -74,13 +74,6 @@ export class User {
     this._props.passwordResetOtpExpiresAt = new Date(Date.now() + 60 * 1000); // 1 minute expiration
   }
 
-  resetPassword(newHash: string, token: string): void {
-    this.verifyPasswordResetOtp(token);
-    this._props.password = newHash;
-    this._props.passwordResetOtp = undefined;
-    this._props.passwordResetOtpExpiresAt = undefined;
-  }
-
   changePassword(newHash: string): void {
     this._props.password = newHash;
     this._props.passwordResetOtp = undefined;

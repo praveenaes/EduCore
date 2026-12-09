@@ -16,7 +16,6 @@ export const getAttendanceRoutes = (container: Container): Router => {
   router
     .route(API_ROUTES.ATTENDANCE.STUDENTS)
     .get(asyncHandler(attendanceController.getBatchAttendance.bind(attendanceController)))
-    .post(asyncHandler(attendanceController.createBatchAttendance.bind(attendanceController)))
     .put(asyncHandler(attendanceController.updateBatchAttendance.bind(attendanceController)));
 
   //for student

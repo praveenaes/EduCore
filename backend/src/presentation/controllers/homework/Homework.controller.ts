@@ -91,6 +91,8 @@ export class HomeworkController {
     const limit = req.query.limit ? parseInt(req.query.limit as string, 10) : 10;
     const search = req.query.search as string | undefined;
     const batchId = req.query.batchId as string | undefined;
+    const sortBy = req.query.sortBy as string | undefined;
+    const sortOrder = req.query.sortOrder as 'asc' | 'desc' | undefined;
 
     const result = await this._getTeacherHomeworksUseCase.execute({
       userId,
@@ -98,6 +100,8 @@ export class HomeworkController {
       limit,
       search,
       batchId,
+      sortBy,
+      sortOrder,
     });
 
     ResponseHelper.success(res, 'Homework assignments retrieved successfully', result, 200);

@@ -16,6 +16,22 @@ interface OptionItem {
   label: string;
 }
 
+const STANDARD_FEE_TITLES = [
+  { value: 'Admission Fee', label: 'Admission Fee' },
+  { value: 'Tuition Fee', label: 'Tuition Fee' },
+  { value: 'Quarterly Exam Fee', label: 'Quarterly Exam Fee' },
+  { value: 'Half-Yearly Exam Fee', label: 'Half-Yearly Exam Fee' },
+  { value: 'Annual Exam Fee', label: 'Annual Exam Fee' },
+  { value: 'Book Fee', label: 'Book Fee' },
+  { value: 'Uniform Fee', label: 'Uniform Fee' },
+  { value: 'ID Card and Stationery Fee', label: 'ID Card and Stationery Fee' },
+  { value: 'Lab Fee', label: 'Lab Fee' },
+  { value: 'Computer Lab Fee', label: 'Computer Lab Fee' },
+  { value: 'Transport Fee', label: 'Transport Fee' },
+  { value: 'Hostel and Mess Fee', label: 'Hostel and Mess Fee' },
+  { value: 'Donation Fee', label: 'Donation Fee' },
+];
+
 interface FeeAssignmentFormProps {
   isLoading?: boolean;
   onSubmit: (data: CreateFeeAssignmentPayload) => Promise<void>;
@@ -30,6 +46,14 @@ const FeeAssignmentForm = forwardRef<HTMLFormElement, FeeAssignmentFormProps>(
     const [students, setStudents] = useState<OptionItem[]>([]);
     const [loadingOptions, setLoadingOptions] = useState(false);
     const [searchTerm, setSearchTerm] = useState('');
+
+    const todayStr = (() => {
+      const now = new Date();
+      const year = now.getFullYear();
+      const month = String(now.getMonth() + 1).padStart(2, '0');
+      const day = String(now.getDate()).padStart(2, '0');
+      return `${year}-${month}-${day}`;
+    })();
 
     const {
       register,
@@ -147,9 +171,12 @@ const FeeAssignmentForm = forwardRef<HTMLFormElement, FeeAssignmentFormProps>(
     return (
       <form ref={ref} onSubmit={handleSubmit(handleFormSubmit)} className="space-y-4">
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <Input
+          <Select
             label="Fee Title"
-            placeholder="e.g. Term 1 Tuition Fee"
+            options={[
+              { value: '', label: 'Select a fee title' },
+              ...STANDARD_FEE_TITLES,
+            ]}
             error={errors.title?.message}
             {...register('title')}
           />
@@ -166,6 +193,7 @@ const FeeAssignmentForm = forwardRef<HTMLFormElement, FeeAssignmentFormProps>(
           <Input
             label="Due Date"
             type="date"
+            min={todayStr}
             error={errors.dueDate?.message}
             {...register('dueDate')}
           />

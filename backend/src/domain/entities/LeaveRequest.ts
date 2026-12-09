@@ -128,25 +128,6 @@ export class LeaveRequest {
     this._props.updatedAt = new Date();
   }
 
-  requestReschedule(props: {
-    startDate: Date;
-    endDate: Date;
-    isHalfDay?: boolean;
-    halfDaySession?: HalfDaySession;
-    reason: string;
-  }): void {
-    this._props.rescheduleRequest = {
-      startDate: props.startDate,
-      endDate: props.endDate,
-      isHalfDay: props.isHalfDay ?? false,
-      halfDaySession: props.isHalfDay ? props.halfDaySession : undefined,
-      reason: props.reason.trim(),
-      status: 'pending',
-      requestedAt: new Date(),
-    };
-    this._props.updatedAt = new Date();
-  }
-
   reviewReschedule(status: 'approved' | 'rejected', remarks?: string, reviewerId?: string): void {
     if (!this._props.rescheduleRequest) {
       throw new Error('No pending reschedule request found.');

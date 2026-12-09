@@ -83,11 +83,6 @@ export class AcademicYear {
     this._props.updatedAt = new Date();
   }
 
-  setCurrent(current: boolean): void {
-    this._props.current = current;
-    this._props.updatedAt = new Date();
-  }
-
   static createNew(props: {
     name: string;
     code: string;

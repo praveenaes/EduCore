@@ -3,16 +3,26 @@ import { TYPES } from '@/config/di/types';
 import { IStudentRepository } from '@/domain/repositories/IStudentRepository';
 import { ILeaveRequestRepository } from '@/domain/repositories/ILeaveRequestRepository';
 import { IAttendanceRepository } from '@/domain/repositories/IAttendanceRepository';
+import { IBatchRepository } from '@/domain/repositories/IBatchRepository';
+import { ITeacherRepository } from '@/domain/repositories/ITeacherRepository';
 import { IRescheduleStudentLeaveUseCase } from '../../ports/use-cases/leave/IRescheduleStudentLeaveUseCase';
+import { ICreateNotificationUseCase } from '@/application/ports/use-cases/notifications/ICreateNotificationUseCase';
 import { RescheduleStudentLeaveDTO, LeaveRequestDTO } from '../../dto/leave/leaveDtos';
 import { NotFoundError, BadRequestError, ForbiddenError } from '@/shared/errors/AppError';
+import { getHolidayOverlap } from '@/shared/constants/holidays';
+import { findLeaveOverlapConflict } from '@/shared/utils/leaveOverlap';
+import { formatLeaveDateRange, notifyBatchTeacherForLeave } from './leaveNotificationHelper';
 
 @injectable()
 export class RescheduleStudentLeave implements IRescheduleStudentLeaveUseCase {
   constructor(
     @inject(TYPES.StudentRepository) private _studentRepo: IStudentRepository,
     @inject(TYPES.LeaveRequestRepository) private _leaveRepo: ILeaveRequestRepository,
-    @inject(TYPES.AttendanceRepository) private _attendanceRepo: IAttendanceRepository
+    @inject(TYPES.AttendanceRepository) private _attendanceRepo: IAttendanceRepository,
+    @inject(TYPES.BatchRepository) private _batchRepo: IBatchRepository,
+    @inject(TYPES.TeacherRepository) private _teacherRepo: ITeacherRepository,
+    @inject(TYPES.CreateNotificationUseCase)
+    private _createNotificationUseCase: ICreateNotificationUseCase
   ) {}
 
   async execute(dto: RescheduleStudentLeaveDTO): Promise<LeaveRequestDTO> {
@@ -20,6 +30,13 @@ export class RescheduleStudentLeave implements IRescheduleStudentLeaveUseCase {
     if (!dto.leaveId) throw new BadRequestError('Leave ID is required.');
     if (!dto.startDate || !dto.endDate) throw new BadRequestError('Start date and end date are required.');
     if (!dto.reason?.trim()) throw new BadRequestError('Reason for rescheduling is required.');
+
+    const holiday = getHolidayOverlap(dto.startDate, dto.endDate);
+    if (holiday) {
+      throw new BadRequestError(
+        `Cannot request leave: ${holiday.date} is an official school holiday (${holiday.name}).`
+      );
+    }
 
     const student = await this._studentRepo.findByUserId(dto.userId);
     if (!student) {
@@ -50,6 +67,21 @@ export class RescheduleStudentLeave implements IRescheduleStudentLeaveUseCase {
     const start = new Date(dto.startDate);
     const end = new Date(dto.endDate);
 
+    const existingLeaves = await this._leaveRepo.findByStudentId(student.id!);
+    const overlapError = findLeaveOverlapConflict(
+      {
+        startDate: start,
+        endDate: end,
+        isHalfDay: dto.isHalfDay,
+        halfDaySession: dto.halfDaySession,
+      },
+      existingLeaves,
+      { excludeLeaveId: leave.id },
+    );
+    if (overlapError) {
+      throw new BadRequestError(overlapError);
+    }
+
     await this._attendanceRepo.deleteByStudentAndDateRange(
       leave.studentId,
       leave.batchId,
@@ -70,10 +102,25 @@ export class RescheduleStudentLeave implements IRescheduleStudentLeaveUseCase {
       throw new NotFoundError('Failed to update leave request.');
     }
 
+    const studentName = `${student.firstName} ${student.lastName}`.trim() || 'A student';
+    const newDateRange = formatLeaveDateRange(start, end);
+
+    await notifyBatchTeacherForLeave({
+      batchRepo: this._batchRepo,
+      teacherRepo: this._teacherRepo,
+      createNotificationUseCase: this._createNotificationUseCase,
+      batchId: updated.batchId,
+      studentUserId: dto.userId,
+      leaveId: updated.id,
+      title: 'Leave Reschedule Requested',
+      buildMessage: (batchLabel) =>
+        `${studentName}${batchLabel} requested to reschedule leave to ${newDateRange} (Reason: ${dto.reason.trim()}).`,
+    });
+
     return {
       id: updated.id!,
       studentId: updated.studentId,
-      studentName: `${student.firstName} ${student.lastName}`.trim(),
+      studentName,
       admissionNumber: student.admissionNumber,
       batchId: updated.batchId,
       startDate: updated.startDate instanceof Date ? updated.startDate.toISOString().slice(0, 10) : String(updated.startDate).slice(0, 10),

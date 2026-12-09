@@ -23,6 +23,7 @@ import { getAssessmentResultRoutes } from "./assessmentResult.routes";
 import { getFeeRoutes } from "./fee.routes";
 import { getNotificationRoutes } from "./notification.routes";
 import { getChatRoutes } from "./chat.routes";
+import { getDashboardRoutes } from "./dashboard.routes";
 
 const router = Router();
 
@@ -57,5 +58,6 @@ router.use(API_ROUTES.ASSESSMENTS.ROOT, getAssessmentRoutes(container));
 router.use(API_ROUTES.FEES.ROOT, getFeeRoutes(container));
 router.use(API_ROUTES.NOTIFICATIONS.ROOT, getNotificationRoutes(container));
 router.use(API_ROUTES.CHAT.ROOT, getChatRoutes(container));
+router.use(API_ROUTES.DASHBOARD.ROOT, getDashboardRoutes(container));
 
 export default router;

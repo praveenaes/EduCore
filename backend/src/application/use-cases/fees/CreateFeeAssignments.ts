@@ -9,7 +9,10 @@ import {
   CreateFeeAssignmentsResponseDTO,
 } from '@/application/dto/fees/feeDtos';
 import { FeeAssignment } from '@/domain/entities/FeeAssignment';
+import { ICreateNotificationUseCase } from '@/application/ports/use-cases/notifications/ICreateNotificationUseCase';
+import { DeliveryChannel, NotificationTargetType } from '@/domain/enums/NotificationEnums';
 import { ValidationError } from '@/shared/errors/AppError';
+import { logger } from '@/infra/logger/logger';
 
 @injectable()
 export class CreateFeeAssignments implements ICreateFeeAssignmentsUseCase {
@@ -19,7 +22,9 @@ export class CreateFeeAssignments implements ICreateFeeAssignmentsUseCase {
     @inject(TYPES.StudentRepository)
     private _studentRepo: IStudentRepository,
     @inject(TYPES.BatchRepository)
-    private _batchRepo: IBatchRepository
+    private _batchRepo: IBatchRepository,
+    @inject(TYPES.CreateNotificationUseCase)
+    private _createNotificationUseCase: ICreateNotificationUseCase
   ) {}
 
   async execute(dto: CreateFeeAssignmentsDTO): Promise<CreateFeeAssignmentsResponseDTO> {
@@ -106,6 +111,33 @@ export class CreateFeeAssignments implements ICreateFeeAssignmentsUseCase {
     );
 
     const createdAssignments = await this._feeRepo.createBulk(feeEntities);
+
+    const studentUserIds = Array.from(
+      new Set(
+        createdAssignments
+          .map((assignment) => assignment.userId)
+          .filter((uid): uid is string => Boolean(uid))
+      )
+    );
+
+    if (studentUserIds.length > 0 && dto.adminUserId) {
+      try {
+        await this._createNotificationUseCase.execute({
+          title: 'New Fee Assigned',
+          message: `A new fee (${dto.title.trim()}) of ₹${Number(dto.amount).toLocaleString('en-IN')} has been assigned. Due on ${dueDate.toLocaleDateString('en-IN')}.`,
+          deliveryChannel: DeliveryChannel.IN_APP,
+          targetType: NotificationTargetType.USER,
+          targetIds: studentUserIds,
+          createdBy: dto.adminUserId,
+          metadata: {
+            entityType: 'fee',
+            linkUrl: '/student/fees',
+          },
+        });
+      } catch (err) {
+        logger.error('Failed to send fee assignment notification:', err);
+      }
+    }
 
     return {
       createdCount: createdAssignments.length,

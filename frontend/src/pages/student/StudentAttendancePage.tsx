@@ -18,6 +18,11 @@ import {
   Trash2,
   CalendarClock,
   RotateCw,
+  ArrowUp,
+  ArrowDown,
+  ArrowUpDown,
+  Sun,
+  Moon,
 } from 'lucide-react';
 import { getStudentAttendanceApi } from '../../services/attendanceService';
 import { getStudentLeavesApi, cancelStudentLeaveApi } from '../../services/leaveService';
@@ -31,8 +36,11 @@ import { Badge } from '../../components/Badge';
 import { EmptyState } from '../../components/EmptyState';
 import { ApplyLeaveModal } from '../../features/attendance/components/ApplyLeaveModal';
 import { ConfirmationModal } from '../../components/ConfirmationModal';
+import { Pagination } from '../../components/Pagination';
+import { getHolidayForDate } from '../../constants/holidays';
 
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const LEAVES_PAGE_LIMIT = 5;
 
 export const StudentAttendancePage: React.FC = () => {
   const [activeTab, setActiveTab] = useState<'calendar' | 'leaves'>('calendar');
@@ -42,6 +50,18 @@ export const StudentAttendancePage: React.FC = () => {
   const [isApplyModalOpen, setIsApplyModalOpen] = useState(false);
   const [leaveFilter, setLeaveFilter] = useState<'all' | 'pending' | 'approved' | 'rejected'>('all');
   const [leaveViewMode, setLeaveViewMode] = useState<'cards' | 'table'>('cards');
+  const [sortBy, setSortBy] = useState<string>('appliedAt');
+  const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('desc');
+  const [leavePage, setLeavePage] = useState(1);
+
+  const handleSort = (field: string) => {
+    if (sortBy === field) {
+      setSortOrder(sortOrder === 'asc' ? 'desc' : 'asc');
+    } else {
+      setSortBy(field);
+      setSortOrder('asc');
+    }
+  };
 
   const today = new Date();
   const [displayedDate, setDisplayedDate] = useState<Date>(
@@ -54,6 +74,7 @@ export const StudentAttendancePage: React.FC = () => {
     dateStr: string;
     record?: StudentAttendanceRecord;
     status: DayAttendanceStatus;
+    holidayName?: string;
   } | null>(null);
 
   const currentMonth = displayedDate.getMonth() + 1; // 1-12
@@ -152,16 +173,49 @@ export const StudentAttendancePage: React.FC = () => {
   const getAttendanceForDate = useCallback(
     (dateStr: string): { status: DayAttendanceStatus; record?: StudentAttendanceRecord } => {
       const match = records.find((r) => r.date === dateStr || r.date?.startsWith(dateStr));
-      if (!match) return { status: 'none' };
-      if (match.firstHalf === 'present' && match.secondHalf === 'present') {
-        return { status: 'present', record: match };
+      
+      // Match all approved leaves covering this date
+      const dayApprovedLeaves = leaves.filter((l) => {
+        if (l.status !== 'approved') return false;
+        const start = (l.startDate || '').split('T')[0];
+        const end = (l.endDate || '').split('T')[0];
+        return dateStr >= start && dateStr <= end;
+      });
+
+      if (!match && dayApprovedLeaves.length === 0) return { status: 'none' };
+
+      let firstHalf = match?.firstHalf;
+      let secondHalf = match?.secondHalf;
+
+      // Apply approved leaves to sessions so both morning and afternoon leaves are respected
+      for (const leave of dayApprovedLeaves) {
+        if (!leave.isHalfDay) {
+          firstHalf = 'absent';
+          secondHalf = 'absent';
+        } else if (leave.halfDaySession === 'firstHalf' || (leave as any).session === 'firstHalf') {
+          firstHalf = 'absent';
+        } else if (leave.halfDaySession === 'secondHalf' || (leave as any).session === 'secondHalf') {
+          secondHalf = 'absent';
+        }
       }
-      if (match.firstHalf === 'absent' && match.secondHalf === 'absent') {
-        return { status: 'absent', record: match };
+
+      const effectiveRecord: StudentAttendanceRecord = {
+        id: match?.id || `leave-${dateStr}`,
+        date: dateStr,
+        firstHalf: firstHalf || 'present',
+        secondHalf: secondHalf || 'present',
+        remarks: match?.remarks,
+      };
+
+      if (firstHalf === 'present' && secondHalf === 'present') {
+        return { status: 'present', record: effectiveRecord };
       }
-      return { status: 'partial', record: match };
+      if (firstHalf === 'absent' && secondHalf === 'absent') {
+        return { status: 'absent', record: effectiveRecord };
+      }
+      return { status: 'partial', record: effectiveRecord };
     },
-    [records]
+    [records, leaves]
   );
 
   const { daysInMonth, startPadding } = useMemo(() => {
@@ -204,9 +258,37 @@ export const StudentAttendancePage: React.FC = () => {
   });
 
   const filteredLeaves = useMemo(() => {
-    if (leaveFilter === 'all') return leaves;
-    return leaves.filter((l) => l.status === leaveFilter);
-  }, [leaves, leaveFilter]);
+    const list = leaveFilter === 'all'
+      ? [...leaves]
+      : leaves.filter((l) => l.status === leaveFilter);
+
+    return list.sort((a, b) => {
+      let aVal = 0;
+      let bVal = 0;
+
+      if (sortBy === 'startDate') {
+        aVal = new Date(a.startDate).getTime();
+        bVal = new Date(b.startDate).getTime();
+      } else if (sortBy === 'appliedAt') {
+        aVal = new Date(a.appliedAt).getTime();
+        bVal = new Date(b.appliedAt).getTime();
+      }
+
+      if (aVal === bVal) return 0;
+      return sortOrder === 'asc' ? aVal - bVal : bVal - aVal;
+    });
+  }, [leaves, leaveFilter, sortBy, sortOrder]);
+
+  const totalLeavePages = Math.ceil(filteredLeaves.length / LEAVES_PAGE_LIMIT) || 1;
+
+  useEffect(() => {
+    setLeavePage(1);
+  }, [leaveFilter, sortBy, sortOrder]);
+
+  const paginatedLeaves = useMemo(() => {
+    const startIndex = (leavePage - 1) * LEAVES_PAGE_LIMIT;
+    return filteredLeaves.slice(startIndex, startIndex + LEAVES_PAGE_LIMIT);
+  }, [filteredLeaves, leavePage]);
 
   //Safely formats an ISO date string into human-readable format ( "Oct 6, 2026")
   const formatDateDisplay = (dateStr?: string | Date | null) => {
@@ -692,17 +774,51 @@ export const StudentAttendancePage: React.FC = () => {
                 <table className="w-full text-left text-sm">
                   <thead className="border-b border-neutral-200/80 bg-neutral-50/70 text-xs font-semibold text-neutral-500 uppercase tracking-wider">
                     <tr>
-                      <th className="px-5 py-3.5">Dates</th>
+                      <th className="px-5 py-3.5">
+                        <button
+                          type="button"
+                          onClick={() => handleSort('startDate')}
+                          className="flex items-center gap-1 hover:text-neutral-900 transition-colors cursor-pointer font-semibold uppercase tracking-wider"
+                        >
+                          Dates
+                          {sortBy === 'startDate' ? (
+                            sortOrder === 'asc' ? (
+                              <ArrowUp className="h-3.5 w-3.5 text-brand-600" />
+                            ) : (
+                              <ArrowDown className="h-3.5 w-3.5 text-brand-600" />
+                            )
+                          ) : (
+                            <ArrowUpDown className="h-3.5 w-3.5 text-neutral-300 hover:text-neutral-400" />
+                          )}
+                        </button>
+                      </th>
                       <th className="px-4 py-3.5">Type</th>
                       <th className="px-5 py-3.5">Reason</th>
                       <th className="px-4 py-3.5">Status</th>
                       <th className="px-5 py-3.5">Teacher Note</th>
-                      <th className="px-4 py-3.5">Applied On</th>
+                      <th className="px-4 py-3.5">
+                        <button
+                          type="button"
+                          onClick={() => handleSort('appliedAt')}
+                          className="flex items-center gap-1 hover:text-neutral-900 transition-colors cursor-pointer font-semibold uppercase tracking-wider"
+                        >
+                          Applied On
+                          {sortBy === 'appliedAt' ? (
+                            sortOrder === 'asc' ? (
+                              <ArrowUp className="h-3.5 w-3.5 text-brand-600" />
+                            ) : (
+                              <ArrowDown className="h-3.5 w-3.5 text-brand-600" />
+                            )
+                          ) : (
+                            <ArrowUpDown className="h-3.5 w-3.5 text-neutral-300 hover:text-neutral-400" />
+                          )}
+                        </button>
+                      </th>
                       <th className="px-4 py-3.5 text-right">Actions</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-neutral-100 text-neutral-700">
-                    {filteredLeaves.map((leave) => {
+                    {paginatedLeaves.map((leave) => {
                       const days = calculateDays(leave.startDate, leave.endDate);
 
                       return (
@@ -797,6 +913,15 @@ export const StudentAttendancePage: React.FC = () => {
                   </tbody>
                 </table>
               </div>
+              {filteredLeaves.length > 0 && (
+                <div className="border-t border-neutral-100 p-4">
+                  <Pagination
+                    currentPage={leavePage}
+                    totalPages={totalLeavePages}
+                    onPageChange={setLeavePage}
+                  />
+                </div>
+              )}
             </div>
           )}
         </div>
@@ -819,13 +944,13 @@ export const StudentAttendancePage: React.FC = () => {
           <span className="text-[11px] text-emerald-600">Both halves present</span>
         </div>
 
-        <div className="rounded-2xl border border-neutral-300 bg-neutral-900 text-white p-4 shadow-2xs">
-          <div className="flex items-center gap-1 text-neutral-300">
-            <XCircle className="h-3.5 w-3.5 text-rose-400" />
+        <div className="rounded-2xl border border-rose-200/80 bg-rose-50/40 p-4 shadow-2xs">
+          <div className="flex items-center gap-1 text-rose-700">
+            <XCircle className="h-3.5 w-3.5 text-rose-600" />
             <p className="text-xs font-semibold">Full Absent</p>
           </div>
-          <p className="mt-1 text-2xl font-extrabold text-white">{stats.absent}</p>
-          <span className="text-[11px] text-neutral-400">Both halves absent</span>
+          <p className="mt-1 text-2xl font-extrabold text-rose-700">{stats.absent}</p>
+          <span className="text-[11px] text-rose-600">Both halves absent</span>
         </div>
 
         <div className="rounded-2xl border border-amber-200/80 bg-amber-50/50 p-4 shadow-2xs">
@@ -934,13 +1059,17 @@ export const StudentAttendancePage: React.FC = () => {
                 const dateStr = `${year}-${month}-${dateNum}`;
 
                 const { status, record } = getAttendanceForDate(dateStr);
+                const holidayName = getHolidayForDate(dateStr);
+                const isHoliday = Boolean(holidayName);
                 const isCurrentCalendarDay = day.toDateString() === today.toDateString();
 
                 let bgStyle = 'bg-neutral-100 text-neutral-400 border border-neutral-200/60';
-                if (status === 'present') {
+                if (isHoliday) {
+                  bgStyle = 'bg-purple-500 text-white font-bold shadow-xs hover:bg-purple-600';
+                } else if (status === 'present') {
                   bgStyle = 'bg-emerald-500 text-white font-bold shadow-xs hover:bg-emerald-600';
                 } else if (status === 'absent') {
-                  bgStyle = 'bg-neutral-800 text-white font-bold shadow-xs hover:bg-neutral-900';
+                  bgStyle = 'bg-red-500 text-white font-bold shadow-xs hover:bg-red-600';
                 } else if (status === 'partial') {
                   bgStyle = 'bg-amber-400 text-white font-bold shadow-xs hover:bg-amber-500';
                 }
@@ -956,11 +1085,15 @@ export const StudentAttendancePage: React.FC = () => {
                   <button
                     key={dateStr}
                     type="button"
-                    onClick={() => setSelectedDayRecord({ dateStr, record, status })}
+                    onClick={() => setSelectedDayRecord({ dateStr, record, status, holidayName })}
                     className={`group relative flex flex-col items-center justify-center h-14 sm:h-16 rounded-xl transition-all cursor-pointer ${bgStyle} ${ringStyle} ${selectedStyle}`}
                   >
                     <span className="text-sm sm:text-base">{day.getDate()}</span>
-                    {status !== 'none' && (
+                    {isHoliday ? (
+                      <span className="text-[8px] sm:text-[9px] opacity-95 font-semibold text-center leading-tight truncate max-w-full px-1">
+                        {holidayName}
+                      </span>
+                    ) : status !== 'none' && (
                       <span className="text-[9px] sm:text-[10px] opacity-90 font-medium text-center leading-tight">
                         {status === 'partial'
                           ? record?.firstHalf === 'absent'
@@ -978,70 +1111,172 @@ export const StudentAttendancePage: React.FC = () => {
 
    {/* Selected Date Detail Drawer */}
             {selectedDayRecord && (() => {
-              const isAbsent = selectedDayRecord.status === 'absent' || selectedDayRecord.status === 'partial';
-              const matchingLeave = leaves.find((l) => {
+              const cleanDate = selectedDayRecord.dateStr;
+              const matchingLeaves = leaves.filter((l) => {
                 if (l.status !== 'approved') return false;
-                const cleanDate = selectedDayRecord.dateStr;
                 const start = (l.startDate || '').split('T')[0];
                 const end = (l.endDate || '').split('T')[0];
                 return cleanDate >= start && cleanDate <= end;
               });
 
+              const morningLeave = matchingLeaves.find(
+                (l) => !l.isHalfDay || l.halfDaySession === 'firstHalf' || (l as any).session === 'firstHalf'
+              );
+              const afternoonLeave = matchingLeaves.find(
+                (l) => !l.isHalfDay || l.halfDaySession === 'secondHalf' || (l as any).session === 'secondHalf'
+              );
+
+              const formattedDate = new Date(selectedDayRecord.dateStr + 'T00:00:00').toLocaleDateString('en-US', {
+                weekday: 'short',
+                day: 'numeric',
+                month: 'short',
+                year: 'numeric',
+              });
+
+              const firstHalf = selectedDayRecord.record?.firstHalf;
+              const secondHalf = selectedDayRecord.record?.secondHalf;
+
               return (
-                <div className="mt-5 flex items-center justify-between rounded-xl bg-neutral-50 p-4 border border-neutral-200/80">
-                  <div className="space-y-1">
-                    <p className="text-xs font-semibold uppercase tracking-wider text-neutral-500">
-                      Selected Day:{' '}
-                      <span className="font-bold text-neutral-800">
-                        {selectedDayRecord.dateStr}
-                      </span>
-                    </p>
-                    <div className="flex flex-wrap items-center gap-3 text-xs text-neutral-600">
-                      <span>
-                        Morning:{' '}
-                        <strong className="capitalize text-neutral-800">
-                          {selectedDayRecord.record?.firstHalf ?? 'No session'}
-                        </strong>
-                      </span>
-                      <span>•</span>
-                      <span>
-                        Afternoon:{' '}
-                        <strong className="capitalize text-neutral-800">
-                          {selectedDayRecord.record?.secondHalf ?? 'No session'}
-                        </strong>
-                      </span>
-                      {selectedDayRecord.record?.remarks && !matchingLeave && (
-                        <>
-                          <span>•</span>
-                          <span className="italic text-neutral-500">
-                            Remarks: "{selectedDayRecord.record.remarks}"
-                          </span>
-                        </>
-                      )}
+                <div
+                  className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-neutral-900/40 backdrop-blur-xs transition-opacity animate-in fade-in duration-200"
+                  onClick={() => setSelectedDayRecord(null)}
+                >
+                  <div
+                    className="relative w-full max-w-sm rounded-3xl bg-white p-6 shadow-2xl border border-neutral-100 flex flex-col gap-5 animate-in zoom-in-95 duration-200"
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    {/* Header with Calendar Badge & Close Button */}
+                    <div className="flex items-start justify-between">
+                      <div className="flex items-center gap-3">
+                        <div className={`flex h-12 w-12 items-center justify-center rounded-2xl ${selectedDayRecord.holidayName ? 'bg-purple-50 text-purple-600 border-purple-100' : 'bg-brand-50 text-brand-600 border-brand-100'} border shadow-2xs`}>
+                          <CalendarIcon className="h-6 w-6" />
+                        </div>
+                        <div>
+                          <h3 className="text-base font-extrabold text-neutral-800">
+                            {selectedDayRecord.holidayName ? 'School Holiday' : 'Daily Attendance'}
+                          </h3>
+                          <p className={`text-xs font-semibold ${selectedDayRecord.holidayName ? 'text-purple-600' : 'text-brand-600'}`}>
+                            {formattedDate}
+                          </p>
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setSelectedDayRecord(null)}
+                        className="rounded-full p-1.5 text-neutral-400 hover:bg-neutral-100 hover:text-neutral-600 transition cursor-pointer"
+                      >
+                        ✕
+                      </button>
                     </div>
 
-                    {isAbsent && (matchingLeave || selectedDayRecord.record?.remarks) && (
-                      <div className="flex items-center gap-2 pt-1 text-xs">
-                        <span className="font-semibold text-rose-700">Absence Reason:</span>
-                        <span className="italic text-neutral-700">
-                          "{matchingLeave ? matchingLeave.reason : selectedDayRecord.record?.remarks}"
-                        </span>
-                        {matchingLeave && (
-                          <span className="rounded bg-emerald-50 px-1.5 py-0.5 text-[10px] font-bold text-emerald-700 border border-emerald-200">
-                            Approved Leave
-                          </span>
-                        )}
+                    {selectedDayRecord.holidayName ? (
+                      <div className="rounded-2xl border border-purple-200 bg-purple-50/80 p-4 space-y-3 text-center">
+                        <div className="inline-flex items-center gap-1.5 rounded-full bg-purple-100 px-3 py-1 text-xs font-bold text-purple-700 border border-purple-200 shadow-2xs">
+                          🎉 {selectedDayRecord.holidayName}
+                        </div>
+                        <h4 className="text-sm font-extrabold text-neutral-800">
+                          Official School Holiday
+                        </h4>
+                        <p className="text-xs text-neutral-600 leading-relaxed">
+                          School is closed today for <strong>{selectedDayRecord.holidayName}</strong>.
+                          Since it is a declared holiday, attendance is not marked and no leave application is required.
+                        </p>
+                      </div>
+                    ) : (
+                      /* Sessions Breakdown */
+                      <div className="space-y-3">
+                        {/* Morning Session Group */}
+                        <div className="space-y-1.5">
+                          <div className="flex items-center justify-between rounded-2xl bg-neutral-50/80 p-3.5 border border-neutral-100">
+                            <div className="flex items-center gap-2.5">
+                              <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-amber-50 text-amber-600">
+                                <Sun className="h-4 w-4" />
+                              </div>
+                              <div>
+                                <p className="text-xs font-bold text-neutral-800">Morning Session</p>
+                                <p className="text-[10px] text-neutral-400 font-medium">1st Half</p>
+                              </div>
+                            </div>
+                            <span
+                              className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold capitalize ${
+                                firstHalf === 'present'
+                                  ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                                  : firstHalf === 'absent'
+                                  ? 'bg-rose-50 text-rose-700 border border-rose-200'
+                                  : 'bg-neutral-100 text-neutral-600 border border-neutral-200'
+                              }`}
+                            >
+                              {firstHalf === 'present' && <CheckCircle2 className="h-3 w-3" />}
+                              {firstHalf === 'absent' && <XCircle className="h-3 w-3" />}
+                              {firstHalf ?? 'No session'}
+                            </span>
+                          </div>
+
+                          {/* Morning Leave Reason (directly below Morning Session) */}
+                          {firstHalf === 'absent' && morningLeave && (
+                            <div className="ml-2 rounded-xl border border-rose-200 bg-rose-50/70 p-2.5 space-y-1">
+                              <div className="flex items-center justify-between">
+                                <span className="text-[10px] font-bold uppercase tracking-wider text-rose-700">
+                                  Absence Reason
+                                </span>
+                                <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[9px] font-bold text-emerald-700 border border-emerald-200">
+                                  Approved Leave
+                                </span>
+                              </div>
+                              <p className="text-xs font-medium text-neutral-800 italic">
+                                "{morningLeave.reason}"
+                              </p>
+                            </div>
+                          )}
+                        </div>
+
+                        {/* Afternoon Session Group */}
+                        <div className="space-y-1.5">
+                          <div className="flex items-center justify-between rounded-2xl bg-neutral-50/80 p-3.5 border border-neutral-100">
+                            <div className="flex items-center gap-2.5">
+                              <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
+                                <Moon className="h-4 w-4" />
+                              </div>
+                              <div>
+                                <p className="text-xs font-bold text-neutral-800">Afternoon Session</p>
+                                <p className="text-[10px] text-neutral-400 font-medium">2nd Half</p>
+                              </div>
+                            </div>
+                            <span
+                              className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold capitalize ${
+                                secondHalf === 'present'
+                                  ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                                  : secondHalf === 'absent'
+                                  ? 'bg-rose-50 text-rose-700 border border-rose-200'
+                                  : 'bg-neutral-100 text-neutral-600 border border-neutral-200'
+                              }`}
+                            >
+                              {secondHalf === 'present' && <CheckCircle2 className="h-3 w-3" />}
+                              {secondHalf === 'absent' && <XCircle className="h-3 w-3" />}
+                              {secondHalf ?? 'No session'}
+                            </span>
+                          </div>
+
+                          {/* Afternoon Leave Reason (directly below Afternoon Session) */}
+                          {secondHalf === 'absent' && afternoonLeave && (
+                            <div className="ml-2 rounded-xl border border-rose-200 bg-rose-50/70 p-2.5 space-y-1">
+                              <div className="flex items-center justify-between">
+                                <span className="text-[10px] font-bold uppercase tracking-wider text-rose-700">
+                                  Absence Reason
+                                </span>
+                                <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[9px] font-bold text-emerald-700 border border-emerald-200">
+                                  Approved Leave
+                                </span>
+                              </div>
+                              <p className="text-xs font-medium text-neutral-800 italic">
+                                "{afternoonLeave.reason}"
+                              </p>
+                            </div>
+                          )}
+                        </div>
                       </div>
                     )}
                   </div>
-
-                  <button
-                    type="button"
-                    onClick={() => setSelectedDayRecord(null)}
-                    className="text-xs font-semibold text-neutral-400 hover:text-neutral-700 cursor-pointer self-start sm:self-center"
-                  >
-                    Clear
-                  </button>
                 </div>
               );
             })()}
@@ -1056,12 +1291,16 @@ export const StudentAttendancePage: React.FC = () => {
                 <span>Present (Full Day)</span>
               </div>
               <div className="flex items-center gap-1.5">
-                <span className="h-3.5 w-3.5 rounded bg-neutral-800 shrink-0" />
+                <span className="h-3.5 w-3.5 rounded bg-red-500 shrink-0" />
                 <span>Absent (Full Day)</span>
               </div>
               <div className="flex items-center gap-1.5">
                 <span className="h-3.5 w-3.5 rounded bg-amber-400 shrink-0" />
                 <span>Partial (Half Day)</span>
+              </div>
+              <div className="flex items-center gap-1.5">
+                <span className="h-3.5 w-3.5 rounded bg-purple-500 shrink-0" />
+                <span>Holiday (School Closed)</span>
               </div>
               <div className="flex items-center gap-1.5">
                 <span className="h-3.5 w-3.5 rounded bg-neutral-100 border border-neutral-200 shrink-0" />
@@ -1088,6 +1327,7 @@ export const StudentAttendancePage: React.FC = () => {
         }}
         leave={reschedulingLeave || editingLeave}
         mode={reschedulingLeave ? 'reschedule' : editingLeave ? 'edit' : 'apply'}
+        existingLeaves={leaves}
       />
 
       {/* Cancel Leave Confirmation Modal */}

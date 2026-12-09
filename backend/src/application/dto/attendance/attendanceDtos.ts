@@ -30,13 +30,6 @@ export interface StudentAttendanceItemDTO {
   remarks?: string;
 }
 
-export interface CreateBatchAttendanceDTO {
-  batchId: string;
-  date: string; // YYYY-MM-DD
-  attendances: StudentAttendanceItemDTO[];
-  userId: string;
-}
-
 export interface UpdateBatchAttendanceDTO {
   batchId: string;
   date: string; // YYYY-MM-DD

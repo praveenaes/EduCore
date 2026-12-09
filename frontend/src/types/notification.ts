@@ -1,6 +1,6 @@
 export type DeliveryChannel = 'IN_APP' | 'EMAIL' | 'SMS';
 export type NotificationStatus = 'PENDING' | 'SENT' | 'DELIVERED' | 'READ' | 'FAILED';
-export type NotificationTargetType = 'ALL' | 'CENTER' | 'COURSE' | 'BATCH' | 'USER';
+export type NotificationTargetType = 'ALL' | 'ADMIN' | 'CENTER' | 'COURSE' | 'BATCH' | 'USER';
 
 export interface NotificationItem {
   id: string;

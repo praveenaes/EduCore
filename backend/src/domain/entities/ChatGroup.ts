@@ -111,25 +111,8 @@ export class ChatGroup {
     this._props.updatedAt = new Date();
   }
 
-  updateDetails(name: string, description?: string, isAdminOnly?: boolean): void {
-    this._props.name = name.trim();
-    if (description !== undefined) {
-      this._props.description = description.trim();
-    }
-    if (isAdminOnly !== undefined) {
-      this._props.isAdminOnly = isAdminOnly;
-    }
-    this._props.updatedAt = new Date();
-  }
-
   updateLastMessage(summary: ChatLastMessageSummary): void {
     this._props.lastMessage = summary;
-    this._props.updatedAt = new Date();
-  }
-
-  markDeleted(): void {
-    this._props.isDeleted = true;
-    this._props.isActive = false;
     this._props.updatedAt = new Date();
   }
 

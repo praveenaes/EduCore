@@ -80,6 +80,7 @@ export interface ChatGroupResponseDTO {
     sentAt: string;
     messageType: ChatMessageType;
   };
+  unreadCount?: number;
   isActive: boolean;
   isDeleted: boolean;
   createdAt: string;

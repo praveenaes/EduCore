@@ -2,12 +2,15 @@ import { injectable, inject } from 'inversify';
 import { TYPES } from '@/config/di/types';
 import { IFeeAssignmentRepository } from '@/domain/repositories/IFeeAssignmentRepository';
 import { IFeePaymentRepository } from '@/domain/repositories/IFeePaymentRepository';
+import { IStudentRepository } from '@/domain/repositories/IStudentRepository';
 import { IPaymentService } from '@/application/ports/services/IPaymentService';
 import {
   IProcessFeeWebhookUseCase,
   ProcessFeeWebhookDTO,
   ProcessFeeWebhookResponseDTO,
 } from '@/application/ports/use-cases/fees/IProcessFeeWebhookUseCase';
+import { ICreateNotificationUseCase } from '@/application/ports/use-cases/notifications/ICreateNotificationUseCase';
+import { DeliveryChannel, NotificationTargetType } from '@/domain/enums/NotificationEnums';
 import { logger } from '@/infra/logger/logger';
 
 @injectable()
@@ -18,7 +21,11 @@ export class ProcessFeeWebhook implements IProcessFeeWebhookUseCase {
     @inject(TYPES.FeePaymentRepository)
     private _paymentRepo: IFeePaymentRepository,
     @inject(TYPES.PaymentService)
-    private _paymentService: IPaymentService
+    private _paymentService: IPaymentService,
+    @inject(TYPES.StudentRepository)
+    private _studentRepo: IStudentRepository,
+    @inject(TYPES.CreateNotificationUseCase)
+    private _createNotificationUseCase: ICreateNotificationUseCase
   ) {}
 
   async execute(dto: ProcessFeeWebhookDTO): Promise<ProcessFeeWebhookResponseDTO> {
@@ -76,6 +83,35 @@ export class ProcessFeeWebhook implements IProcessFeeWebhookUseCase {
       await this._feeRepo.update(payment.feeAssignmentId, {
         status: 'completed',
       });
+
+      const [assignment, student] = await Promise.all([
+        this._feeRepo.findById(payment.feeAssignmentId),
+        this._studentRepo.findById(payment.studentId),
+      ]);
+      const createdBy = student?.userId || assignment?.userId;
+      const studentName = student
+        ? `${student.firstName} ${student.lastName}`.trim()
+        : 'A student';
+
+      if (createdBy) {
+        try {
+          await this._createNotificationUseCase.execute({
+            title: 'Fee Payment Received',
+            message: `${studentName} paid ₹${Number(payment.amount).toLocaleString('en-IN')} for ${assignment?.title || 'Fee Payment'}.`,
+            deliveryChannel: DeliveryChannel.IN_APP,
+            targetType: NotificationTargetType.ADMIN,
+            targetIds: [],
+            createdBy,
+            metadata: {
+              entityType: 'fee',
+              entityId: payment.feeAssignmentId,
+              linkUrl: '/admin/fees',
+            },
+          });
+        } catch (err) {
+          logger.error('[Webhook] Failed to send fee payment notification to admins:', err);
+        }
+      }
 
       logger.info(`[Webhook] Fee payment completed successfully for assignment ${payment.feeAssignmentId}`);
       return { success: true, message: 'Payment captured and fee completed.' };

@@ -3,16 +3,24 @@ import { TYPES } from '@/config/di/types';
 import { IStudentRepository } from '@/domain/repositories/IStudentRepository';
 import { ILeaveRequestRepository } from '@/domain/repositories/ILeaveRequestRepository';
 import { IAttendanceRepository } from '@/domain/repositories/IAttendanceRepository';
+import { IBatchRepository } from '@/domain/repositories/IBatchRepository';
+import { ITeacherRepository } from '@/domain/repositories/ITeacherRepository';
 import { ICancelStudentLeaveUseCase } from '../../ports/use-cases/leave/ICancelStudentLeaveUseCase';
+import { ICreateNotificationUseCase } from '@/application/ports/use-cases/notifications/ICreateNotificationUseCase';
 import { CancelStudentLeaveDTO } from '../../dto/leave/leaveDtos';
 import { NotFoundError, BadRequestError, ForbiddenError } from '@/shared/errors/AppError';
+import { formatLeaveDateRange, notifyBatchTeacherForLeave } from './leaveNotificationHelper';
 
 @injectable()
 export class CancelStudentLeave implements ICancelStudentLeaveUseCase {
   constructor(
     @inject(TYPES.StudentRepository) private _studentRepo: IStudentRepository,
     @inject(TYPES.LeaveRequestRepository) private _leaveRepo: ILeaveRequestRepository,
-    @inject(TYPES.AttendanceRepository) private _attendanceRepo: IAttendanceRepository
+    @inject(TYPES.AttendanceRepository) private _attendanceRepo: IAttendanceRepository,
+    @inject(TYPES.BatchRepository) private _batchRepo: IBatchRepository,
+    @inject(TYPES.TeacherRepository) private _teacherRepo: ITeacherRepository,
+    @inject(TYPES.CreateNotificationUseCase)
+    private _createNotificationUseCase: ICreateNotificationUseCase
   ) {}
 
   async execute(dto: CancelStudentLeaveDTO): Promise<void> {
@@ -59,5 +67,20 @@ export class CancelStudentLeave implements ICancelStudentLeaveUseCase {
     if (!updated) {
       throw new NotFoundError('Failed to cancel leave request.');
     }
+
+    const studentName = `${student.firstName} ${student.lastName}`.trim() || 'A student';
+    const dateRange = formatLeaveDateRange(leave.startDate, leave.endDate);
+
+    await notifyBatchTeacherForLeave({
+      batchRepo: this._batchRepo,
+      teacherRepo: this._teacherRepo,
+      createNotificationUseCase: this._createNotificationUseCase,
+      batchId: leave.batchId,
+      studentUserId: dto.userId,
+      leaveId: leave.id,
+      title: 'Leave Application Cancelled',
+      buildMessage: (batchLabel) =>
+        `${studentName}${batchLabel} cancelled their leave (${dateRange}).`,
+    });
   }
 }

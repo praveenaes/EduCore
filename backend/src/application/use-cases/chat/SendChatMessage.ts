@@ -85,6 +85,18 @@ export class SendChatMessage implements ISendChatMessageUseCase {
       userMsgResult
     );
 
+    group.members.forEach((member) => {
+      if (!member.leftAt && String(member.userId) !== String(dto.senderId)) {
+        this._socketService.sendToUser(String(member.userId), 'chat:unread_message', {
+          groupId: dto.groupId,
+          messageId: userMsgResult.id,
+          senderId: dto.senderId,
+          senderName: userMsgResult.senderName,
+          isAi: false,
+        });
+      }
+    });
+
     const isAiBotChannel = group.groupType === ChatGroupType.AI_BOT;
     const hasAiMention = /@(ai|educore)\b/i.test(trimmedMsg) || /^\/ai\b/i.test(trimmedMsg);
 
@@ -157,6 +169,20 @@ export class SendChatMessage implements ISendChatMessageUseCase {
       }
 
       this._socketService.sendMessageToGroup(groupId, 'chat:new_message', aiMsgResult);
+
+      if (group) {
+        group.members.forEach((member) => {
+          if (!member.leftAt) {
+            this._socketService.sendToUser(String(member.userId), 'chat:unread_message', {
+              groupId,
+              messageId: aiMsgResult.id,
+              senderId: aiMsgResult.senderId,
+              senderName: aiMsgResult.senderName,
+              isAi: true,
+            });
+          }
+        });
+      }
     } catch (err) {
       logger.error('Failed to process AI chat response:', err);
       this._socketService.sendMessageToGroup(groupId, 'chat:typing', {

@@ -142,11 +142,6 @@ export class AssessmentSchedule {
     this._props.updatedAt = new Date();
   }
 
-  markAsDeleted(): void {
-    this._props.isDeleted = true;
-    this._props.updatedAt = new Date();
-  }
-
   static createNew(props: {
     assessmentId: string;
     courseId: string;

@@ -36,6 +36,7 @@ const TYPES = {
   GetTeacherSubjectsUseCase: Symbol.for("GetTeacherSubjectsUseCase"),
   OrganizationRepository: Symbol.for("OrganizationRepository"),
   GetOrganizationSettingsUseCase: Symbol.for("GetOrganizationSettingsUseCase"),
+  GetPublicLandingDataUseCase: Symbol.for("GetPublicLandingDataUseCase"),
   UpdateOrganizationSettingsUseCase: Symbol.for("UpdateOrganizationSettingsUseCase"),
   GetMySettingsUseCase: Symbol.for("GetMySettingsUseCase"),
   UpdateMyProfilePhotoUseCase: Symbol.for("UpdateMyProfilePhotoUseCase"),
@@ -88,7 +89,6 @@ const TYPES = {
   BatchController: Symbol.for("BatchController"),
   AttendanceRepository: Symbol.for("AttendanceRepository"),
   GetBatchAttendanceUseCase: Symbol.for("GetBatchAttendanceUseCase"),
-  CreateBatchAttendanceUseCase: Symbol.for("CreateBatchAttendanceUseCase"),
   UpdateBatchAttendanceUseCase: Symbol.for("UpdateBatchAttendanceUseCase"),
   GetStudentAttendanceUseCase: Symbol.for("GetStudentAttendanceUseCase"),
   AttendanceController: Symbol.for("AttendanceController"),
@@ -182,6 +182,10 @@ const TYPES = {
   GetOrCreateAiChatGroupUseCase: Symbol.for("GetOrCreateAiChatGroupUseCase"),
   GetCandidateMembersUseCase: Symbol.for("GetCandidateMembersUseCase"),
   ChatController: Symbol.for("ChatController"),
+  DashboardController: Symbol.for("DashboardController"),
+  GetAdminDashboardUseCase: Symbol.for("GetAdminDashboardUseCase"),
+  GetStudentDashboardUseCase: Symbol.for("GetStudentDashboardUseCase"),
+  GetTeacherDashboardUseCase: Symbol.for("GetTeacherDashboardUseCase"),
 };
 
 export { TYPES };

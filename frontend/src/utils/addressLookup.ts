@@ -127,28 +127,65 @@ const PIN_PREFIX_3_MAP: Record<string, { city: string; state: string }> = {
 
   // Bihar & Jharkhand (800xxx - 855xxx)
   '800': { city: 'Patna', state: 'Bihar' },
+  '814': { city: 'Dumka', state: 'Jharkhand' },
+  '815': { city: 'Giridih', state: 'Jharkhand' },
+  '816': { city: 'Sahibganj', state: 'Jharkhand' },
+  '821': { city: 'Sasaram', state: 'Bihar' },
   '823': { city: 'Gaya', state: 'Bihar' },
-  '834': { city: 'Ranchi', state: 'Jharkhand' },
-  '831': { city: 'Jamshedpur', state: 'Jharkhand' },
+  '824': { city: 'Aurangabad', state: 'Bihar' },
+  '825': { city: 'Hazaribagh', state: 'Jharkhand' },
   '826': { city: 'Dhanbad', state: 'Jharkhand' },
+  '827': { city: 'Bokaro', state: 'Jharkhand' },
+  '831': { city: 'Jamshedpur', state: 'Jharkhand' },
+  '834': { city: 'Ranchi', state: 'Jharkhand' },
+  '842': { city: 'Muzaffarpur', state: 'Bihar' },
+  '846': { city: 'Darbhanga', state: 'Bihar' },
+  '854': { city: 'Purnia', state: 'Bihar' },
 
   // Odisha (751xxx - 770xxx)
   '751': { city: 'Bhubaneswar', state: 'Odisha' },
   '753': { city: 'Cuttack', state: 'Odisha' },
   '769': { city: 'Rourkela', state: 'Odisha' },
 
+  // West Bengal, Sikkim & Andaman and Nicobar Islands (700xxx - 744xxx)
+  '737': { city: 'Gangtok', state: 'Sikkim' },
+  '744': { city: 'Port Blair', state: 'Andaman and Nicobar Islands' },
+
   // Assam & North East (781xxx - 799xxx)
   '781': { city: 'Guwahati', state: 'Assam' },
-  '799': { city: 'Agartala', state: 'Tripura' },
+  '790': { city: 'Tawang', state: 'Arunachal Pradesh' },
+  '791': { city: 'Itanagar', state: 'Arunachal Pradesh' },
+  '792': { city: 'Pasighat', state: 'Arunachal Pradesh' },
   '793': { city: 'Shillong', state: 'Meghalaya' },
+  '794': { city: 'Tura', state: 'Meghalaya' },
   '795': { city: 'Imphal', state: 'Manipur' },
+  '796': { city: 'Aizawl', state: 'Mizoram' },
+  '797': { city: 'Kohima', state: 'Nagaland' },
+  '798': { city: 'Mokokchung', state: 'Nagaland' },
+  '799': { city: 'Agartala', state: 'Tripura' },
 
-  // Goa (403xxx)
+  // Goa (403xxx) & Chhattisgarh (490xxx - 497xxx)
   '403': { city: 'Panaji', state: 'Goa' },
+  '490': { city: 'Durg', state: 'Chhattisgarh' },
+  '491': { city: 'Rajnandgaon', state: 'Chhattisgarh' },
+  '492': { city: 'Raipur', state: 'Chhattisgarh' },
+  '495': { city: 'Bilaspur', state: 'Chhattisgarh' },
+  '496': { city: 'Raigarh', state: 'Chhattisgarh' },
+  '497': { city: 'Surguja', state: 'Chhattisgarh' },
 
-  // Uttarakhand (248xxx - 263xxx)
+  // Uttarakhand (246xxx, 248xxx - 249xxx, 262xxx - 263xxx)
+  '246': { city: 'Pauri Garhwal', state: 'Uttarakhand' },
   '248': { city: 'Dehradun', state: 'Uttarakhand' },
   '249': { city: 'Haridwar', state: 'Uttarakhand' },
+  '262': { city: 'Udham Singh Nagar', state: 'Uttarakhand' },
+  '263': { city: 'Nainital', state: 'Uttarakhand' },
+
+  // Jammu & Kashmir and Ladakh (180xxx - 194xxx)
+  '180': { city: 'Jammu', state: 'Jammu and Kashmir' },
+  '182': { city: 'Udhampur', state: 'Jammu and Kashmir' },
+  '190': { city: 'Srinagar', state: 'Jammu and Kashmir' },
+  '193': { city: 'Baramulla', state: 'Jammu and Kashmir' },
+  '194': { city: 'Leh', state: 'Ladakh' },
 
   // Himachal Pradesh (171xxx - 177xxx)
   '171': { city: 'Shimla', state: 'Himachal Pradesh' },
@@ -219,7 +256,7 @@ const PIN_PREFIX_2_MAP: Record<string, string> = {
   '76': 'Odisha',
   '77': 'Odisha',
   '78': 'Assam',
-  '79': 'North Eastern States',
+  '79': 'Arunachal Pradesh',
   '80': 'Bihar',
   '81': 'Bihar',
   '82': 'Jharkhand',
@@ -379,12 +416,48 @@ export const INDIAN_STATES: string[] = [
   'Andaman and Nicobar Islands', 'Dadra and Nagar Haveli and Daman and Diu', 'Lakshadweep'
 ];
 
+export const INDIAN_PIN_REGEX = /^[1-8]\d{5}$/;
+
+export function sanitizeCityName(raw?: string): string | undefined {
+  if (!raw) return undefined;
+  const cleaned = raw
+    .replace(/[-.]/g, ' ')
+    .replace(/[^A-Za-z\s]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+  return cleaned || undefined;
+}
+
 /**
- * Instantly lookup location details by 6-digit Indian PIN code.
+ * Check if a 6-digit PIN belongs to an officially assigned Indian Postal Zone prefix.
+ */
+export function isValidIndianPincode(pin: string): boolean {
+  const cleaned = (pin || '').replace(/\D/g, '');
+  if (!INDIAN_PIN_REGEX.test(cleaned)) return false;
+  return Boolean(PIN_PREFIX_2_MAP[cleaned.slice(0, 2)]);
+}
+
+/**
+ * Instantly lookup location details by 6-digit Indian PIN code (starts with 1-8).
  */
 export function lookupByPincode(pin: string): LocationLookupResult | null {
   const cleaned = (pin || '').replace(/\D/g, '');
-  if (cleaned.length !== 6) return null;
+  if (!isValidIndianPincode(cleaned)) return null;
+
+  // Special Union Territory 5-digit PIN ranges
+  if (cleaned.startsWith('68255')) {
+    return {
+      city: 'Kavaratti',
+      state: 'Lakshadweep',
+      country: 'India',
+    };
+  }
+  if (['39621', '39622', '39623', '39624'].includes(cleaned.slice(0, 5))) {
+    return {
+      state: 'Dadra and Nagar Haveli and Daman and Diu',
+      country: 'India',
+    };
+  }
 
   const prefix3 = cleaned.slice(0, 3);
   if (PIN_PREFIX_3_MAP[prefix3]) {
@@ -433,37 +506,46 @@ export function isIndianState(stateName: string): boolean {
 }
 
 /**
- * Optional network refinement with a strict 2-second timeout so it never hangs.
+ * Optional network refinement with a strict timeout so it never hangs.
  */
-export async function fetchPincodeOnline(pin: string, signal?: AbortSignal): Promise<{ city?: string; state?: string } | null> {
+export async function fetchPincodeOnline(
+  pin: string,
+  signal?: AbortSignal,
+): Promise<{ city?: string; state?: string; country?: string; notFound?: boolean } | null> {
   const cleaned = (pin || '').replace(/\D/g, '');
-  if (cleaned.length !== 6) return null;
+  if (!isValidIndianPincode(cleaned)) return { notFound: true };
 
   const timeoutCtrl = new AbortController();
-  const timer = setTimeout(() => timeoutCtrl.abort(), 2000);
-
-  const combinedSignal = signal || timeoutCtrl.signal;
+  const timer = setTimeout(() => timeoutCtrl.abort(), 3500);
+  const onCallerAbort = () => timeoutCtrl.abort();
+  signal?.addEventListener('abort', onCallerAbort);
 
   try {
     const res = await fetch(`https://api.postalpincode.in/pincode/${cleaned}`, {
-      signal: combinedSignal,
+      signal: timeoutCtrl.signal,
     });
     clearTimeout(timer);
     if (!res.ok) return null;
     const data = await res.json();
-    if (Array.isArray(data) && data[0]?.Status === 'Success') {
-      const po = data[0].PostOffice?.[0];
-      if (po) {
-        return {
-          city: po.District || po.Block || po.Name,
-          state: po.State,
-        };
+    if (Array.isArray(data)) {
+      if (data[0]?.Status === 'Success') {
+        const po = data[0].PostOffice?.[0];
+        if (po) {
+          return {
+            city: sanitizeCityName(po.District || po.Block || po.Name),
+            state: po.State,
+            country: 'India',
+          };
+        }
+      } else if (data[0]?.Status === 'Error') {
+        return { notFound: true };
       }
     }
   } catch {
     // Graceful fallback to instant local lookup
   } finally {
     clearTimeout(timer);
+    signal?.removeEventListener('abort', onCallerAbort);
   }
 
   return null;

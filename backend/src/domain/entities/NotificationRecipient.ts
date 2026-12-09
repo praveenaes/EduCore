@@ -45,14 +45,6 @@ export class NotificationRecipient {
   get creatorName(): string | undefined { return this._props.creatorName; }
   get metadata(): NotificationRecipientProps['metadata'] { return this._props.metadata; }
 
-  markAsRead(): void {
-    if (this._props.status !== NotificationStatus.READ) {
-      this._props.status = NotificationStatus.READ;
-      this._props.readAt = new Date();
-      this._props.updatedAt = new Date();
-    }
-  }
-
   static createNew(props: {
     notificationId: string;
     userId: string;

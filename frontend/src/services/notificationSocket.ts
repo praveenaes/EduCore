@@ -1,9 +1,11 @@
 import { io, Socket } from 'socket.io-client';
 import type { AppDispatch } from '../app/store';
 import { addNotification } from '../app/slices/notificationSlice';
+import { incrementGroupUnread } from '../app/slices/chatSlice';
 import { playNotificationSound } from '../utils/soundHelper';
 
 let socket: Socket | null = null;
+const seenUnreadMessageIds = new Set<string>();
 
 export const connectNotificationSocket = (
   token: string,
@@ -59,6 +61,24 @@ export const connectNotificationSocket = (
     }
     playNotificationSound(isAlert ? 'alert' : 'normal');
   });
+
+  socket.on('chat:unread_message', (data) => {
+    if (data?.messageId) {
+      if (seenUnreadMessageIds.has(data.messageId)) return;
+      if (seenUnreadMessageIds.size > 200) {
+        seenUnreadMessageIds.clear();
+      }
+      seenUnreadMessageIds.add(data.messageId);
+    }
+    dispatch(
+      incrementGroupUnread({
+        groupId: data?.groupId,
+        senderId: data?.senderId,
+        currentUserId,
+        isAi: data?.isAi,
+      })
+    );
+  });
 };
 
 export const disconnectNotificationSocket = () => {
@@ -66,4 +86,5 @@ export const disconnectNotificationSocket = () => {
     socket.disconnect();
     socket = null;
   }
+  seenUnreadMessageIds.clear();
 };

@@ -77,6 +77,12 @@ export const sendChatTyping = (groupId: string, isTyping: boolean): void => {
   }
 };
 
+export const markChatGroupRead = (groupId: string): void => {
+  if (socket && socket.connected && groupId) {
+    socket.emit('chat:mark_read', groupId);
+  }
+};
+
 export const disconnectChatSocket = (): void => {
   if (socket) {
     socket.disconnect();

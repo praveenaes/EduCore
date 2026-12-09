@@ -169,4 +169,10 @@ export const API_ROUTES = {
     AI_TUTOR: "/ai-tutor",
     CANDIDATE_MEMBERS: "/candidate-members",
   },
+  DASHBOARD: {
+    ROOT: "/dashboard",
+    ADMIN: "/admin",
+    TEACHER: "/teacher",
+    STUDENT: "/student",
+  },
 } as const;

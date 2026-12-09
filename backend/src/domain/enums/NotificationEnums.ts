@@ -14,6 +14,7 @@ export enum NotificationStatus {
 
 export enum NotificationTargetType {
   ALL = 'ALL',
+  ADMIN = 'ADMIN',
   CENTER = 'CENTER',
   COURSE = 'COURSE',
   BATCH = 'BATCH',

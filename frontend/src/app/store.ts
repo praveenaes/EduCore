@@ -3,11 +3,14 @@ import authReducer from "./slices/authSlice";//This reducer manages authenticati
 import organizationReducer from "./slices/organizationSlice";
 import notificationReducer from "./slices/notificationSlice";
 
+import chatReducer from './slices/chatSlice';
+
 export const store = configureStore({
   reducer: {
     auth: authReducer,
     organization: organizationReducer,
     notification: notificationReducer,
+    chat: chatReducer,
   },
 });
 

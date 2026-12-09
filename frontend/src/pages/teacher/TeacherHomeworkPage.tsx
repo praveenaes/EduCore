@@ -13,7 +13,7 @@ import { ConfirmationModal } from '../../components/ConfirmationModal';
 import { CreateHomeworkModal } from '../../features/homework/components/CreateHomeworkModal';
 import { HomeworkSubmissionsModal } from '../../features/homework/components/HomeworkSubmissionsModal';
 
-const PAGE_LIMIT = 10;
+const PAGE_LIMIT = 5;
 
 export const TeacherHomeworkPage: React.FC = () => {
   const [homeworks, setHomeworks] = useState<Homework[]>([]);
@@ -24,6 +24,18 @@ export const TeacherHomeworkPage: React.FC = () => {
   const [debouncedSearch, setDebouncedSearch] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [sortBy, setSortBy] = useState<string>('createdAt');
+  const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('desc');
+
+  const handleSort = (field: string) => {
+    if (sortBy === field) {
+      setSortOrder(sortOrder === 'asc' ? 'desc' : 'asc');
+    } else {
+      setSortBy(field);
+      setSortOrder('asc');
+    }
+    resetPage();
+  };
 
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [editingHomework, setEditingHomework] = useState<Homework | null>(null);
@@ -56,6 +68,8 @@ export const TeacherHomeworkPage: React.FC = () => {
         page,
         limit,
         search: debouncedSearch || undefined,
+        sortBy,
+        sortOrder,
       });
       setHomeworks(res.data.data.homeworks || []);
       setPaginationData(res.data.data.total, res.data.data.totalPages);
@@ -67,7 +81,7 @@ export const TeacherHomeworkPage: React.FC = () => {
     } finally {
       setIsLoading(false);
     }
-  }, [page, limit, debouncedSearch, setPaginationData]);
+  }, [page, limit, debouncedSearch, sortBy, sortOrder, setPaginationData]);
 
   useEffect(() => {
     fetchHomeworks();
@@ -98,6 +112,7 @@ export const TeacherHomeworkPage: React.FC = () => {
   const columns: TableColumn<Homework>[] = [
     {
       header: 'Title',
+      sortField: 'title',
       accessor: (hw) => (
         <div className="flex items-start gap-3">
           <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-600 border border-brand-200/60 font-semibold text-xs mt-0.5">
@@ -265,6 +280,9 @@ export const TeacherHomeworkPage: React.FC = () => {
             data={homeworks}
             keyExtractor={(hw) => hw.id}
             isLoading={isLoading}
+            sortBy={sortBy}
+            sortOrder={sortOrder}
+            onSort={handleSort}
           />
         )}
       </div>

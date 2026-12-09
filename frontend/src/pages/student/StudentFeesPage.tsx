@@ -28,6 +28,7 @@ export const StudentFeesPage: React.FC = () => {
   const [selectedReceiptFee, setSelectedReceiptFee] = useState<FeeAssignment | null>(null);
   const [selectedRefundFee, setSelectedRefundFee] = useState<FeeAssignment | null>(null);
   const [refundReasonInput, setRefundReasonInput] = useState<string>('');
+  const [refundError, setRefundError] = useState<string | null>(null);
   const [submittingRefund, setSubmittingRefund] = useState<boolean>(false);
 
   const [statusFilter, setStatusFilter] = useState<'all' | 'pending' | 'completed' | 'overdue'>('all');
@@ -71,9 +72,10 @@ export const StudentFeesPage: React.FC = () => {
   const handleStudentRefundRequest = async () => {
     if (!selectedRefundFee) return;
     if (!refundReasonInput.trim()) {
-      setError('Please provide a reason for the refund request.');
+      setRefundError('Please provide a reason for the refund request.');
       return;
     }
+    setRefundError(null);
     setSubmittingRefund(true);
     try {
       const res = await requestFeeRefundApi(selectedRefundFee.id, {
@@ -83,7 +85,7 @@ export const StudentFeesPage: React.FC = () => {
       setSelectedRefundFee(null);
       fetchFees();
     } catch (err: any) {
-      setError(err?.response?.data?.message || 'Failed to submit refund request.');
+      setRefundError(err?.response?.data?.message || 'Failed to submit refund request.');
     } finally {
       setSubmittingRefund(false);
     }
@@ -382,31 +384,28 @@ export const StudentFeesPage: React.FC = () => {
                       <span>{payingFeeId === fee.id ? 'Processing...' : 'Pay Now'}</span>
                     </button>
                   ) : (
-                    <div className="flex items-center justify-between w-full">
-                      <div className="flex items-center gap-1.5 text-xs font-bold">
-                        {fee.status === 'refunded' ? (
-                          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-bold bg-purple-100 text-purple-800 border border-purple-200">
-                            <RotateCcw className="w-3.5 h-3.5 text-purple-600" />
-                            Refunded
-                          </span>
-                        ) : fee.refundStatus === 'requested' ? (
+                    <div
+                      className={`flex items-center w-full ${
+                        fee.status !== 'refunded' && fee.refundStatus === 'requested'
+                          ? 'justify-between'
+                          : 'justify-end'
+                      }`}
+                    >
+                      {fee.status !== 'refunded' && fee.refundStatus === 'requested' && (
+                        <div className="flex items-center gap-1.5 text-xs font-bold">
                           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-bold bg-violet-100 text-violet-800 border border-violet-200">
                             <Clock className="w-3.5 h-3.5 text-violet-600" />
                             Refund Under Review
                           </span>
-                        ) : (
-                          <div className="flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">
-                            <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-                            <span>Paid</span>
-                          </div>
-                        )}
-                      </div>
+                        </div>
+                      )}
                       <div className="flex items-center gap-2">
                         {fee.status === 'completed' && fee.refundStatus !== 'requested' && fee.refundStatus !== 'approved' && (
                           <button
                             onClick={() => {
                               setSelectedRefundFee(fee);
                               setRefundReasonInput('');
+                              setRefundError(null);
                             }}
                             className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-bold rounded-xl text-white bg-rose-600 hover:bg-rose-700 shadow-xs hover:shadow-sm active:scale-95 transition-all cursor-pointer"
                           >
@@ -450,15 +449,23 @@ export const StudentFeesPage: React.FC = () => {
       {selectedRefundFee && (
         <Modal
           isOpen={!!selectedRefundFee}
-          onClose={() => !submittingRefund && setSelectedRefundFee(null)}
+          onClose={() => {
+            if (!submittingRefund) {
+              setSelectedRefundFee(null);
+              setRefundError(null);
+            }
+          }}
           title="Request Fee Refund"
-          icon={<RotateCcw className="w-5 h-5 text-neutral-700" />}
+          icon={<RotateCcw className="w-5 h-5 text-rose-600" />}
           footer={
-            <div className="flex justify-end gap-3 w-full">
+            <div className="flex items-center justify-end gap-3 w-full">
               <Button
                 variant="outline"
                 size="sm"
-                onClick={() => setSelectedRefundFee(null)}
+                onClick={() => {
+                  setSelectedRefundFee(null);
+                  setRefundError(null);
+                }}
                 disabled={submittingRefund}
               >
                 Cancel
@@ -468,38 +475,70 @@ export const StudentFeesPage: React.FC = () => {
                 size="sm"
                 onClick={handleStudentRefundRequest}
                 isLoading={submittingRefund}
+                leftIcon={<RotateCcw className="w-3.5 h-3.5" />}
               >
                 Submit Request
               </Button>
             </div>
           }
         >
-          <div className="space-y-4 py-2">
-            <p className="text-xs text-neutral-600 leading-relaxed">
-              Please provide the reason for your refund request. The administration will review your request and process eligible refunds directly to your original payment method.
-            </p>
+          <div className="space-y-4">
+            <div className="flex items-start gap-2.5 rounded-xl bg-brand-50/70 border border-brand-100 px-3.5 py-3 text-xs text-neutral-600 leading-relaxed">
+              <AlertCircle className="w-4 h-4 text-brand-600 shrink-0 mt-0.5" />
+              <p>
+                Please provide the reason for your refund request. The administration will review your request and process eligible refunds directly to your original payment method.
+              </p>
+            </div>
 
-            <div className="bg-neutral-50 rounded-xl p-3 text-xs space-y-1.5 border border-neutral-200/60">
-              <div className="flex justify-between">
-                <span className="text-neutral-500">Fee Title:</span>
-                <span className="font-semibold text-neutral-800">{selectedRefundFee.title}</span>
+            <div className="grid grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x divide-neutral-200/80 rounded-xl border border-neutral-200 bg-neutral-50/80 overflow-hidden">
+              <div className="px-4 py-3">
+                <span className="text-[11px] font-semibold uppercase tracking-wider text-neutral-400 block">
+                  Fee Title
+                </span>
+                <span className="text-sm font-semibold text-neutral-900 mt-0.5 block">
+                  {selectedRefundFee.title}
+                </span>
               </div>
-              <div className="flex justify-between">
-                <span className="text-neutral-500">Paid Amount:</span>
-                <span className="font-bold text-neutral-900">{formatCurrency(selectedRefundFee.amount)}</span>
+              <div className="px-4 py-3 sm:text-right">
+                <span className="text-[11px] font-semibold uppercase tracking-wider text-neutral-400 block">
+                  Paid Amount
+                </span>
+                <span className="text-base font-extrabold text-neutral-900 tabular-nums mt-0.5 block">
+                  {formatCurrency(selectedRefundFee.amount)}
+                </span>
               </div>
             </div>
 
+            {refundError && (
+              <div className="flex items-center gap-2 rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs font-medium text-red-700">
+                <AlertCircle className="w-4 h-4 text-red-600 shrink-0" />
+                <span>{refundError}</span>
+              </div>
+            )}
+
             <div>
-              <label className="block text-xs font-semibold text-neutral-700 mb-1.5">
-                Reason for Refund <span className="text-red-500">*</span>
-              </label>
+              <div className="flex items-center justify-between mb-1.5">
+                <label className="block text-xs font-semibold text-neutral-700">
+                  Reason for Refund <span className="text-red-500">*</span>
+                </label>
+                <span className="text-[11px] text-neutral-400 tabular-nums">
+                  {refundReasonInput.length}/500
+                </span>
+              </div>
               <textarea
                 value={refundReasonInput}
-                onChange={(e) => setRefundReasonInput(e.target.value)}
+                onChange={(e) => {
+                  setRefundReasonInput(e.target.value);
+                  if (refundError) setRefundError(null);
+                }}
+                maxLength={500}
                 placeholder="Please describe why you are requesting a refund (e.g. accidental double payment, course withdrawal)..."
                 rows={3}
-                className="w-full text-xs rounded-xl border border-neutral-300 p-3 focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500"
+                className={`w-full text-sm rounded-xl border bg-white px-3.5 py-2.5 text-neutral-800 placeholder:text-neutral-400 focus:outline-none focus:ring-2 transition-colors resize-none ${
+                  refundError
+                    ? 'border-red-400 focus:ring-red-500/20 focus:border-red-500'
+                    : 'border-neutral-200 focus:ring-brand-500/20 focus:border-brand-500'
+                }`}
               />
             </div>
           </div>

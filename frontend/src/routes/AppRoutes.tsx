@@ -46,13 +46,8 @@ import StudentFeesPage from '../pages/student/StudentFeesPage';
 import AdminChatPage from '../pages/admin/AdminChatPage';
 import TeacherChatPage from '../pages/teacher/TeacherChatPage';
 import StudentChatPage from '../pages/student/StudentChatPage';
-
-const PlaceholderPage: React.FC<{ title: string }> = ({ title }) => (
-  <div className="p-6 space-y-4">
-    <h1 className="text-2xl font-bold tracking-tight text-neutral-800">{title}</h1>
-    <p className="text-sm text-neutral-500">{title} — coming soon</p>
-  </div>
-);
+import TeacherDashboard from '../pages/teacher/TeacherDashboard';
+import StudentDashboard from '../pages/student/StudentDashboard';
 
 export const AppRoutes: React.FC = () => {//Creates a React Functional Component.returns JSX.
   return (
@@ -159,7 +154,7 @@ export const AppRoutes: React.FC = () => {//Creates a React Functional Component
         }
       >
         <Route index element={<Navigate to="/student/dashboard" replace />} />
-        <Route path="dashboard" element={<PlaceholderPage title="Dashboard" />} />
+        <Route path="dashboard" element={<StudentDashboard />} />
         <Route path="homework" element={<StudentHomeworkPage />} />
         <Route path="attendance" element={<StudentAttendancePage />} />
         <Route path="results" element={<StudentResultsPage />} />
@@ -182,7 +177,7 @@ export const AppRoutes: React.FC = () => {//Creates a React Functional Component
         }
       >
         <Route index element={<Navigate to="/teacher/dashboard" replace />} />
-        <Route path="dashboard" element={<PlaceholderPage title="Dashboard" />} />
+        <Route path="dashboard" element={<TeacherDashboard />} />
         <Route path="homework" element={<TeacherHomeworkPage />} />
         <Route path="batches" element={<TeacherBatchesPage />} />
         <Route path="subjects" element={<TeacherSubjectsPage />} />

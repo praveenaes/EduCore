@@ -1,6 +1,11 @@
 import { axiosInstance } from "./axiosInstance";
 import { API_ROUTES } from "./apiRoutes";
-import type { OrganizationSettings, MySettingsResponse } from "../types/settings";
+import type { OrganizationSettings, MySettingsResponse, PublicLandingData } from "../types/settings";
+
+export const getPublicLandingDataApi = async (): Promise<{ success: boolean; data: PublicLandingData }> => {
+  const response = await axiosInstance.get<{ success: boolean; data: PublicLandingData }>(API_ROUTES.SETTINGS.PUBLIC);
+  return response.data;
+};
 
 export const getOrganizationSettingsApi = async (): Promise<{ success: boolean; data: OrganizationSettings }> => {
   const response = await axiosInstance.get<{ success: boolean; data: OrganizationSettings }>(API_ROUTES.SETTINGS.ORGANIZATION);

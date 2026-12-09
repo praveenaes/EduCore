@@ -1,6 +1,7 @@
 import { ContainerModule } from "inversify";
 import { NotificationController } from "@/presentation/controllers/notifications/Notification.controller";
 import { ChatController } from "@/presentation/controllers/chat/Chat.controller";
+import { DashboardController } from "@/presentation/controllers/dashboard/Dashboard.controller";
 import { TYPES } from "../types";
 
 // Controllers
@@ -97,5 +98,9 @@ export const controllerModule = new ContainerModule((bind) => {
 
   bind<ChatController>(TYPES.ChatController)
     .to(ChatController)
+    .inSingletonScope();
+
+  bind<DashboardController>(TYPES.DashboardController)
+    .to(DashboardController)
     .inSingletonScope();
 });

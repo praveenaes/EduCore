@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { meetsCasualLeaveAdvanceNotice, normalizeLeaveLocalDate } from '@/shared/utils/leaveDateRules';
 
 export const applyLeaveSchema = z
   .object({
@@ -19,12 +20,18 @@ export const applyLeaveSchema = z
     (data) => {
       const today = new Date();
       today.setHours(0, 0, 0, 0);
-      const start = new Date(data.startDate);
-      start.setHours(0, 0, 0, 0);
+      const start = normalizeLeaveLocalDate(data.startDate);
       return start >= today;
     },
     {
       message: 'Leave cannot be applied for past dates',
+      path: ['startDate'],
+    }
+  )
+  .refine(
+    (data) => meetsCasualLeaveAdvanceNotice(data.type, data.startDate),
+    {
+      message: 'Casual leave must be applied at least 2 days in advance',
       path: ['startDate'],
     }
   )
@@ -78,8 +85,7 @@ export const updateLeaveSchema = z
       if (!data.startDate) return true;
       const today = new Date();
       today.setHours(0, 0, 0, 0);
-      const start = new Date(data.startDate);
-      start.setHours(0, 0, 0, 0);
+      const start = normalizeLeaveLocalDate(data.startDate);
       return start >= today;
     },
     {

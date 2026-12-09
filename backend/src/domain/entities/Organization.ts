@@ -34,12 +34,6 @@ export class Organization {
     return this._props.updatedAt;
   }
 
-  // Business Methods (e.g. updating name or logo)
-  updateDetails(name?: string, logoPath?: string): void {
-    if (name !== undefined) this._props.name = name;
-    if (logoPath !== undefined) this._props.logoPath = logoPath;
-  }
-
   toJSON(): OrganizationProps {
     return {
       id: this.id,

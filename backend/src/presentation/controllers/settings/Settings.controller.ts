@@ -2,6 +2,7 @@ import { Request, Response } from "express";
 import { inject, injectable } from "inversify";
 import { TYPES } from "@/config/di/types";
 import { IGetOrganizationSettings } from "@/application/ports/use-cases/settings/IGetOrganizationSettingsUseCase";
+import { IGetPublicLandingDataUseCase } from "@/application/ports/use-cases/settings/IGetPublicLandingDataUseCase";
 import { IUpdateOrganizationSettings } from "@/application/ports/use-cases/settings/IUpdateOrganizationSettingsUseCase";
 import { IGetMySettings } from "@/application/ports/use-cases/settings/IGetMySettingsUseCase";
 import { IUpdateMyProfilePhoto } from "@/application/ports/use-cases/settings/IUpdateMyProfilePhotoUseCase";
@@ -24,6 +25,7 @@ import { ResponseHelper } from "@/presentation/helpers/ResponseHelper";
 export class SettingsController {
   constructor(
     @inject(TYPES.GetOrganizationSettingsUseCase) private _getOrgUseCase: IGetOrganizationSettings,
+    @inject(TYPES.GetPublicLandingDataUseCase) private _getPublicLandingUseCase: IGetPublicLandingDataUseCase,
     @inject(TYPES.UpdateOrganizationSettingsUseCase) private _updateOrgUseCase: IUpdateOrganizationSettings,
     @inject(TYPES.GetMySettingsUseCase) private _getMySettingsUseCase: IGetMySettings,
     @inject(TYPES.UpdateMyProfilePhotoUseCase) private _updateMyPhotoUseCase: IUpdateMyProfilePhoto,
@@ -36,6 +38,11 @@ export class SettingsController {
   getOrganization = async (req: Request, res: Response): Promise<void> => {
     const data = await this._getOrgUseCase.execute();
     ResponseHelper.success(res, "Organization settings retrieved successfully", data);
+  };
+
+  getPublicLandingData = async (_req: Request, res: Response): Promise<void> => {
+    const data = await this._getPublicLandingUseCase.execute();
+    ResponseHelper.success(res, "Public landing data retrieved successfully", data);
   };
 
 

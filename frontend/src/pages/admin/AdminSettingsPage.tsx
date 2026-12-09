@@ -255,13 +255,13 @@ export const AdminSettingsPage: React.FC = () => {
         icon={KeyRound}
       >
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div className="rounded-xl border border-neutral-100 p-5 space-y-3 bg-neutral-50/50">
-            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600">
+          <div className="rounded-xl border border-blue-200 p-5 space-y-3 bg-blue-50/90 shadow-xs hover:border-blue-300 transition-colors">
+            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-white text-indigo-600 border border-blue-100 shadow-xs">
               <Mail className="h-5 w-5" />
             </div>
             <div>
               <h4 className="font-bold text-neutral-800">Email Address</h4>
-              <p className="text-xs text-neutral-500 mt-0.5">
+              <p className="text-xs text-neutral-600 mt-0.5">
                 Change your primary administrative login email. Requires OTP validation.
               </p>
             </div>
@@ -272,13 +272,13 @@ export const AdminSettingsPage: React.FC = () => {
             </div>
           </div>
 
-          <div className="rounded-xl border border-neutral-100 p-5 space-y-3 bg-neutral-50/50">
-            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-orange-50 text-orange-600">
+          <div className="rounded-xl border border-blue-200 p-5 space-y-3 bg-blue-50/90 shadow-xs hover:border-blue-300 transition-colors">
+            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-white text-orange-600 border border-blue-100 shadow-xs">
               <KeyRound className="h-5 w-5" />
             </div>
             <div>
               <h4 className="font-bold text-neutral-800">Password</h4>
-              <p className="text-xs text-neutral-500 mt-0.5">
+              <p className="text-xs text-neutral-600 mt-0.5">
                 Update your account password. Requires your current password to verify identity.
               </p>
             </div>
