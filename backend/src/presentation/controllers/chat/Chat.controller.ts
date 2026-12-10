@@ -18,7 +18,6 @@ import { IRemoveGroupMemberUseCase } from "@/application/ports/use-cases/chat/IR
 import { IClearGroupMessagesUseCase } from "@/application/ports/use-cases/chat/IClearGroupMessagesUseCase";
 import { IGetOrCreateAiChatGroupUseCase } from "@/application/ports/use-cases/chat/IGetOrCreateAiChatGroupUseCase";
 import { IGetCandidateMembersUseCase } from "@/application/ports/use-cases/chat/IGetCandidateMembersUseCase";
-import { ValidationError } from "@/shared/errors/AppError";
 
 @injectable()
 export class ChatController {

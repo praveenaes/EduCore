@@ -103,7 +103,9 @@ export class SettingsController {
 
     const result = changePasswordSchema.safeParse(req.body);
     if (!result.success) {
-      throw new ValidationError(ERROR_MESSAGES.VALIDATION_ERROR);
+      throw new ValidationError(
+        result.error.issues[0]?.message || ERROR_MESSAGES.VALIDATION_ERROR
+      );
     }
 
     await this._changePasswordUseCase.execute(userId, result.data);

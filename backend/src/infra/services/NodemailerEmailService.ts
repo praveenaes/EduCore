@@ -19,9 +19,17 @@ export class NodemailerEmailService implements IEmailService {
     });
   }
 
+  private getFromAddress(): string {
+    if (ENV.SMTP_FROM) return ENV.SMTP_FROM;
+    if (ENV.SMTP_USER?.includes("@")) {
+      return `"EduCore Admin" <${ENV.SMTP_USER}>`;
+    }
+    return '"EduCore Admin" <no-reply@educore.com>';
+  }
+
   async sendPasswordResetOtp(email: string, otp: string): Promise<void> {
     const mailOptions = {
-      from: '"EduCore Admin" <no-reply@educore.com>',
+      from: this.getFromAddress(),
       to: email,
       subject: "Educore Admin Password Reset OTP",
       text: `Your password reset OTP is: ${otp}. It is valid for 1 minute.`,
@@ -33,7 +41,7 @@ export class NodemailerEmailService implements IEmailService {
 
   async sendEmailChangeOtp(email: string, otp: string): Promise<void> {
     const mailOptions = {
-      from: '"EduCore Admin" <no-reply@educore.com>',
+      from: this.getFromAddress(),
       to: email,
       subject: "Educore Email Change OTP",
       text: `Your email change OTP is: ${otp}. It is valid for 1 minute.`,
@@ -52,7 +60,7 @@ export class NodemailerEmailService implements IEmailService {
     const orgName = organizationName || "EduCore";
     const clientUrl = ENV.CLIENT_URL || "http://localhost:5173";
     const mailOptions = {
-      from: '"EduCore Admin" <no-reply@educore.com>',
+      from: this.getFromAddress(),
       to,
       subject: `Welcome to ${orgName} — Your Account Credentials`,
       text: `Welcome to ${orgName}!\n\nAn account has been created for you. Please use the following details to log in:\n\nUsername/Email: ${identifier}\nTemporary Password: ${tempPassword}\n\nFor security reasons, you will be forced to change your password upon your first login.\n\nPortal link: ${clientUrl}\n\nBest regards,\n${orgName} Administration`,

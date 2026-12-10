@@ -4,6 +4,7 @@ import { TYPES } from "@/config/di/types";
 import { AuthController } from "@/presentation/controllers/auth/Auth.controller";
 import { API_ROUTES } from "@/config/routes.config";
 import {  authenticateUser } from "../middleware/authMiddleware";
+import { authLimiter } from "../middleware/rateLimiter";
 import { asyncHandler } from "@/presentation/helpers/asyncHandler";
 
 export const getAuthRoutes = (container: Container): Router => {
@@ -12,7 +13,7 @@ export const getAuthRoutes = (container: Container): Router => {
 
   router
     .route(API_ROUTES.AUTH.LOGIN)
-    .post(asyncHandler(authController.login.bind(authController)));
+    .post(authLimiter, asyncHandler(authController.login.bind(authController)));
 
   router
     .route(API_ROUTES.AUTH.LOGOUT)
@@ -20,7 +21,7 @@ export const getAuthRoutes = (container: Container): Router => {
 
   router
     .route(API_ROUTES.AUTH.FORGOT_PASSWORD)
-    .post(asyncHandler(authController.forgotPassword.bind(authController)));
+    .post(authLimiter, asyncHandler(authController.forgotPassword.bind(authController)));
 
   router
     .route("/refresh")
@@ -32,11 +33,11 @@ export const getAuthRoutes = (container: Container): Router => {
 
   router
     .route(API_ROUTES.AUTH.VERIFY_OTP)
-    .post(asyncHandler(authController.verifyOtp.bind(authController)));
+    .post(authLimiter, asyncHandler(authController.verifyOtp.bind(authController)));
 
   router
     .route(API_ROUTES.AUTH.RESET_PASSWORD)
-    .post(asyncHandler(authController.resetPassword.bind(authController)));
+    .post(authLimiter, asyncHandler(authController.resetPassword.bind(authController)));
 
   return router;
 };

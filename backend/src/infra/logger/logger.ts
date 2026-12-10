@@ -78,14 +78,12 @@ export const logger = winston.createLogger({
   ],
 });
 
-// showing logs in development
-if (ENV.NODE_ENV !== "production") {
-  logger.add(
-    new winston.transports.Console({
-      format: consoleFormat,
-    }),
-  );
-}
+// Log to stdout so Docker (`docker logs`) and cloud log drivers capture logs in all environments
+logger.add(
+  new winston.transports.Console({
+    format: ENV.NODE_ENV === "production" ? fileFormat : consoleFormat,
+  }),
+);
 
 export const morganMiddleware = morgan(
   (tokens, req, res) =>

@@ -4,7 +4,7 @@ import { IChatGroupRepository } from '@/domain/repositories/IChatGroupRepository
 import { IChatMessageRepository, ChatMessagePagination } from '@/domain/repositories/IChatMessageRepository';
 import { IGetChatGroupMessagesUseCase } from '@/application/ports/use-cases/chat/IGetChatGroupMessagesUseCase';
 import { ChatMessageResponseDTO } from '@/application/dto/chat/chatDtos';
-import { ForbiddenError, NotFoundError } from '@/shared/errors/AppError';
+import { ForbiddenError } from '@/shared/errors/AppError';
 
 @injectable()
 export class GetChatGroupMessages implements IGetChatGroupMessagesUseCase {

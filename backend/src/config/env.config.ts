@@ -19,6 +19,7 @@ export const ENV = {
   SMTP_PORT: process.env.SMTP_PORT,
   SMTP_USER: process.env.SMTP_USER,
   SMTP_PASS: process.env.SMTP_PASS,
+  SMTP_FROM: process.env.SMTP_FROM,
 
   RESET_PASS_TOKEN_EXPIRY: process.env.RESET_PASS_TOKEN_EXPIRY,
 
@@ -33,3 +34,18 @@ export const ENV = {
 
   GEMINI_API_KEY: process.env.GEMINI_API_KEY ,
 };
+
+export function validateRequiredEnv(): void {
+  const missing: string[] = [];
+  if (!ENV.JWT_SECRET) missing.push("JWT_SECRET");
+  if (!ENV.MONGODB_URI) missing.push("MONGODB_URI");
+  if (ENV.NODE_ENV === "production" && !ENV.CLIENT_URL) {
+    missing.push("CLIENT_URL");
+  }
+
+  if (missing.length > 0) {
+    throw new Error(
+      `Missing required environment variables: ${missing.join(", ")}`
+    );
+  }
+}

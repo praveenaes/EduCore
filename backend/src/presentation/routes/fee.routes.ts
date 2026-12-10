@@ -3,6 +3,7 @@ import { Container } from 'inversify';
 import { TYPES } from '@/config/di/types';
 import { FeeController } from '@/presentation/controllers/fees/Fee.controller';
 import { authenticateAdmin, authenticateUser } from '../middleware/authMiddleware';
+import { paymentLimiter } from '../middleware/rateLimiter';
 import { asyncHandler } from '@/presentation/helpers/asyncHandler';
 import { API_ROUTES } from '@/config/routes.config';
 
@@ -37,11 +38,11 @@ export const getFeeRoutes = (container: Container): Router => {
 
   router
     .route(API_ROUTES.FEES.INIT_PAYMENT)
-    .post(authenticateUser, asyncHandler(feeController.initPayment.bind(feeController)));
+    .post(authenticateUser, paymentLimiter, asyncHandler(feeController.initPayment.bind(feeController)));
 
   router
     .route(API_ROUTES.FEES.CONFIRM_PAYMENT)
-    .post(authenticateUser, asyncHandler(feeController.confirmPayment.bind(feeController)));
+    .post(authenticateUser, paymentLimiter, asyncHandler(feeController.confirmPayment.bind(feeController)));
 
   return router;
 };

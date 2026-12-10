@@ -9,13 +9,29 @@ export class S3StorageService implements IStorageService {
   private _s3Client: S3Client;
 
   constructor() {
+    const region = ENV.AWS_REGION || "us-east-1";
+    const hasExplicitCreds = Boolean(
+      ENV.AWS_ACCESS_KEY_ID && ENV.AWS_SECRET_ACCESS_KEY
+    );
+
     this._s3Client = new S3Client({
-      region: ENV.AWS_REGION || "us-east-1",
-      credentials: {
-        accessKeyId: ENV.AWS_ACCESS_KEY_ID || "dummy",
-        secretAccessKey: ENV.AWS_SECRET_ACCESS_KEY || "dummy",
-      },
+      region,
+      ...(hasExplicitCreds
+        ? {
+            credentials: {
+              accessKeyId: ENV.AWS_ACCESS_KEY_ID!,
+              secretAccessKey: ENV.AWS_SECRET_ACCESS_KEY!,
+            },
+          }
+        : {}),
     });
+  }
+
+  private getBucket(): string {
+    if (!ENV.AWS_S3_BUCKET) {
+      throw new Error("AWS_S3_BUCKET environment variable is required.");
+    }
+    return ENV.AWS_S3_BUCKET;
   }
 
   private _extractKey(fileUrlOrKey: string): string {
@@ -27,8 +43,8 @@ export class S3StorageService implements IStorageService {
 
   async uploadFile(fileBuffer: Buffer, fileName: string, mimeType: string, folder: string): Promise<string> {
     const key = `${folder}/${Date.now()}-${fileName}`;
-    const bucket = ENV.AWS_S3_BUCKET || "dummy-bucket";
-    
+    const bucket = this.getBucket();
+
     await this._s3Client.send(
       new PutObjectCommand({
         Bucket: bucket,
@@ -42,7 +58,7 @@ export class S3StorageService implements IStorageService {
   }
 
   async deleteFile(fileUrl: string): Promise<void> {
-    const bucket = ENV.AWS_S3_BUCKET || "dummy-bucket";
+    const bucket = this.getBucket();
     const key = this._extractKey(fileUrl);
     if (!key) return;
 
@@ -55,7 +71,7 @@ export class S3StorageService implements IStorageService {
   }
 
   async getSignedViewUrl(fileUrlOrKey: string, expiresInSeconds: number = 3600): Promise<string> {
-    const bucket = ENV.AWS_S3_BUCKET || "dummy-bucket";
+    const bucket = this.getBucket();
     const key = this._extractKey(fileUrlOrKey);
     if (!key) return fileUrlOrKey;
 
@@ -73,7 +89,7 @@ export class S3StorageService implements IStorageService {
     folder: string,
     expiresInSeconds: number = 300
   ): Promise<PresignedUploadResult> {
-    const bucket = ENV.AWS_S3_BUCKET || "dummy-bucket";
+    const bucket = this.getBucket();
     const sanitizedFileName = fileName.replace(/\s+/g, "_");
     const key = `${folder}/${Date.now()}-${sanitizedFileName}`;
 

@@ -5,6 +5,7 @@ import { IAuthService } from "@/application/ports/services/IAuthService";
 import { UserRole } from "@/domain/enums/UserRole";
 import { TeacherModel } from "@/infra/db/models/TeacherModel";
 import { StudentModel } from "@/infra/db/models/StudentModel";
+import { clearRefreshTokenCookie } from "@/presentation/helpers/cookieUtils";
 
 export interface AuthenticatedRequest extends Request {
   user?: {
@@ -31,7 +32,7 @@ export const authenticateAdmin = async (
   }
 
   const authService = container.get<IAuthService>(TYPES.AuthService);
-  const payload = authService.verifyToken(token);
+  const payload = authService.verifyToken(token, "access");
 
   if (!payload) {
     req.resume();
@@ -70,7 +71,7 @@ export const authenticateUser = async (
   }
 
   const authService = container.get<IAuthService>(TYPES.AuthService);
-  const payload = authService.verifyToken(token);
+  const payload = authService.verifyToken(token, "access");
 
   if (!payload) {
     req.resume();
@@ -89,7 +90,7 @@ export const authenticateUser = async (
       .lean();
 
     if (!teacher || !teacher.isActive) {
-      res.clearCookie("refreshToken");
+      clearRefreshTokenCookie(res);
       req.resume();
       res.status(401).json({
         success: false,
@@ -107,7 +108,7 @@ export const authenticateUser = async (
       .lean();
 
     if (!student || !student.isActive) {
-      res.clearCookie("refreshToken");
+      clearRefreshTokenCookie(res);
       req.resume();
       res.status(401).json({
         success: false,

@@ -61,8 +61,8 @@ export const globalErrorHandler: ErrorRequestHandler = (
   if (err.type === "entity.too.large" || err.status === 413) {
     return res.status(413).json({
       success: false,
-      error: "Uploaded file is too large. Please upload files under 50MB.",
-      message: "Uploaded file is too large. Please upload files under 50MB.",
+      error: "Uploaded payload is too large. Please keep requests under 10MB.",
+      message: "Uploaded payload is too large. Please keep requests under 10MB.",
     });
   }
 
@@ -76,13 +76,15 @@ export const globalErrorHandler: ErrorRequestHandler = (
     });
   }
 
-  console.error("UNHANDLED ERROR:", err);
+  logger.error("Unhandled error", {
+    path: req.path,
+    method: req.method,
+    error: err,
+  });
 
-  res.status(500).json({
+  return res.status(500).json({
     success: false,
     error: "Internal Server Error",
     message: "Internal Server Error",
   });
-
-  next();
 };

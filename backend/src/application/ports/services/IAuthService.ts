@@ -8,7 +8,7 @@ export interface IAuthService {
   generateRefreshToken(userId: string, email: string, role: string): string;
   generateResetToken(email: string, role: string): string;
   generateEmailChangeToken(userId: string, email: string): string;
-  verifyToken(token: string): JwtPayload | null;
+  verifyToken(token: string, expectedPurpose?: string): JwtPayload | null;
   setCookies(res: Response, accessToken: string, refreshToken: string): void;
   clearCookies(res: Response): void;
 }

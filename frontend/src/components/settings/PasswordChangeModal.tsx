@@ -60,6 +60,7 @@ export const PasswordChangeModal: React.FC<PasswordChangeModalProps> = ({ isOpen
       await changePasswordApi({
         oldPassword: data.oldPassword,
         newPassword: data.newPassword,
+        confirmNewPassword: data.confirmPassword,
       });
 
       setApiSuccess("Password changed successfully.");

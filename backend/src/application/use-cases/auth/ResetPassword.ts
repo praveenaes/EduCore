@@ -16,8 +16,8 @@ export class ResetPassword implements IResetPassword {
 
   async execute(email: string, passwordHex: string, resetToken: string, role?: UserRole): Promise<{ accessToken: string; refreshToken: string; user: User }> {
    
-    const payload = this._authSvc.verifyToken(resetToken);
-    if (!payload ) {
+    const payload = this._authSvc.verifyToken(resetToken, "password-reset");
+    if (!payload || payload.email?.toLowerCase() !== email.trim().toLowerCase()) {
       throw new BadRequestError("Invalid or expired reset token");
     }
 

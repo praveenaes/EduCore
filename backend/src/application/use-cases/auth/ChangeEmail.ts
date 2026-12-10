@@ -30,7 +30,7 @@ export class ChangeEmail implements IChangeEmail {
       throw new BadRequestError("Emails do not match");
     }
 
-    const decoded = this._authSvc.verifyToken(emailChangeToken);
+    const decoded = this._authSvc.verifyToken(emailChangeToken, "email-change");
     if (!decoded || decoded.purpose !== "email-change" || decoded.userId !== userId) {
       throw new BadRequestError("Invalid or expired email change token");
     }

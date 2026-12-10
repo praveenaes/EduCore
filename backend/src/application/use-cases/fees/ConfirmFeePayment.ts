@@ -62,6 +62,10 @@ export class ConfirmFeePayment implements IConfirmFeePaymentUseCase {
       throw new NotFoundError('Fee assignment not found.');
     }
 
+    if (!payment.gatewayOrderId || payment.gatewayOrderId !== dto.gatewayOrderId) {
+      throw new BadRequestError('Order ID mismatch for this payment record.');
+    }
+
     // Cryptographic signature verification
     const isValidSignature = this._paymentService.verifySignature({
       orderId: dto.gatewayOrderId,

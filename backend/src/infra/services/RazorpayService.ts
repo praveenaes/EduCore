@@ -42,14 +42,24 @@ export class RazorpayService implements IPaymentService {
     };
   }
 
+  private safeCompareSignature(expectedHex: string, actual: string): boolean {
+    const expectedBuf = Buffer.from(expectedHex, 'utf-8');
+    const actualBuf = Buffer.from(actual, 'utf-8');
+    if (expectedBuf.length !== actualBuf.length) return false;
+    return crypto.timingSafeEqual(expectedBuf, actualBuf);
+  }
+
   verifySignature(params: VerifySignatureParams): boolean {
+    const secret = (ENV.RAZORPAY_KEY_SECRET || '').trim();
+    if (!secret || !params.signature) return false;
+
     const body = `${params.orderId}|${params.paymentId}`;
     const expectedSignature = crypto
-      .createHmac('sha256', ENV.RAZORPAY_KEY_SECRET || '')
+      .createHmac('sha256', secret)
       .update(body)
       .digest('hex');
 
-    return expectedSignature === params.signature;
+    return this.safeCompareSignature(expectedSignature, params.signature);
   }
 
   verifyWebhookSignature(rawBody: string | Buffer, signature: string): boolean {
@@ -62,12 +72,7 @@ export class RazorpayService implements IPaymentService {
         .update(rawBody)
         .digest('hex');
 
-      const expectedBuf = Buffer.from(expectedSignature, 'utf-8');
-      const sigBuf = Buffer.from(signature, 'utf-8');
-
-      if (expectedBuf.length !== sigBuf.length) return false;
-
-      return crypto.timingSafeEqual(expectedBuf, sigBuf);
+      return this.safeCompareSignature(expectedSignature, signature);
     } catch {
       return false;
     }

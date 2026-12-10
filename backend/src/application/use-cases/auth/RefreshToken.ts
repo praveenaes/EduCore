@@ -16,7 +16,7 @@ export class RefreshToken implements IRefreshToken {
   ) {}
 
   async execute(refreshToken: string): Promise<string> {
-    const decoded = this._authSvc.verifyToken(refreshToken);
+    const decoded = this._authSvc.verifyToken(refreshToken, "refresh");
     if (!decoded) {
       throw new UnauthorizedError("Invalid or expired refresh token");
     }
