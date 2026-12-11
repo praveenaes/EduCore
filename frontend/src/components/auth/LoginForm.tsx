@@ -114,7 +114,6 @@ export const LoginForm: React.FC<LoginFormProps> = ({
                 setEmail(e.target.value);
                 if (errors.email) setErrors((prev) => ({ ...prev, email: undefined }));
               }}
-              placeholder={`${role}@educore.com`}
               disabled={loading}
               className={`mt-1 block w-full rounded-lg border px-3 py-2 text-neutral-800 placeholder-neutral-400 focus:outline-none focus:ring-2 transition-all duration-200 ${
                 errors.email
