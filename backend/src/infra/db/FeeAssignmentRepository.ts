@@ -101,6 +101,51 @@ export class FeeAssignmentRepository
     return docs.map((doc) => FeeAssignmentMapper.toDomain(doc as any));
   }
 
+  async applyOverduePenalties(
+    penaltyAmount: number,
+    filter: { studentId?: string; userId?: string; assignmentId?: string } = {}
+  ): Promise<FeeAssignment[]> {
+    const now = new Date();
+    const query: FilterQuery<IFeeAssignmentDocument> = {
+      status: 'pending',
+      dueDate: { $lt: now },
+      penaltyAppliedAt: null,
+      isDeleted: false,
+    };
+
+    if (filter.studentId && Types.ObjectId.isValid(filter.studentId)) {
+      query.studentId = new Types.ObjectId(filter.studentId);
+    }
+    if (filter.userId && Types.ObjectId.isValid(filter.userId)) {
+      query.userId = new Types.ObjectId(filter.userId);
+    }
+    if (filter.assignmentId && Types.ObjectId.isValid(filter.assignmentId)) {
+      query._id = new Types.ObjectId(filter.assignmentId);
+    }
+
+    const candidates = await FeeAssignmentModel.find(query).select('_id');
+    const updated: FeeAssignment[] = [];
+
+    for (const candidate of candidates) {
+      const doc = await FeeAssignmentModel.findOneAndUpdate(
+        { _id: candidate._id, status: 'pending', penaltyAppliedAt: null },
+        {
+          $set: {
+            status: 'overdue',
+            penaltyAmount,
+            penaltyAppliedAt: now,
+          },
+        },
+        { new: true }
+      );
+      if (doc) {
+        updated.push(FeeAssignmentMapper.toDomain(doc as any));
+      }
+    }
+
+    return updated;
+  }
+
   async softDelete(id: string): Promise<boolean> {
     const queryId = Types.ObjectId.isValid(id) ? new Types.ObjectId(id) : id;
     const result = await FeeAssignmentModel.updateOne(

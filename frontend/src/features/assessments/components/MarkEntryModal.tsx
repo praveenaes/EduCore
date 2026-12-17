@@ -261,7 +261,7 @@ export const MarkEntryModal: React.FC<MarkEntryModalProps> = ({
         ) : (
           <>
             {/* Exam & Schedule Header Info */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-neutral-50 p-3.5 rounded-xl border border-neutral-200/70 text-xs">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-neutral-50 dark:bg-zinc-900 p-3.5 rounded-xl border border-neutral-200/70 text-xs">
               <div>
                 <span className="text-neutral-400 block font-medium">Batch</span>
                 <span className="font-semibold text-neutral-800">{data.batchName || 'General'}</span>
@@ -316,7 +316,7 @@ export const MarkEntryModal: React.FC<MarkEntryModalProps> = ({
                     {students.map((student, idx) => (
                       <tr
                         key={student.studentId}
-                        className={`hover:bg-neutral-50/80 transition-colors ${
+                        className={`hover:bg-neutral-50/80 dark:hover:bg-zinc-800/70 transition-colors ${
                           student.isAbsent ? 'bg-red-50/40 text-neutral-400' : ''
                         }`}
                       >

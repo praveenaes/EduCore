@@ -6,6 +6,8 @@ export interface IFeeAssignmentDocument extends Document {
   studentId: Types.ObjectId;
   userId?: Types.ObjectId;
   amount: number;
+  penaltyAmount: number;
+  penaltyAppliedAt?: Date | null;
   dueDate: Date;
   status: PaymentStatus;
   refundStatus: 'none' | 'requested' | 'approved' | 'rejected';
@@ -39,6 +41,15 @@ const FeeAssignmentSchema = new Schema<IFeeAssignmentDocument>(
       type: Number,
       required: true,
       min: 0,
+    },
+    penaltyAmount: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
+    penaltyAppliedAt: {
+      type: Date,
+      default: null,
     },
     dueDate: {
       type: Date,

@@ -318,6 +318,7 @@ export const StudentAttendancePage: React.FC = () => {
     }
   };
 
+
   const getLeaveTypeBadge = (type: string) => {
     switch (type.toLowerCase()) {
       case 'medical':
@@ -364,6 +365,7 @@ export const StudentAttendancePage: React.FC = () => {
               <Sparkles className="h-3 w-3 text-brand-500" />
               Student Portal
             </span>
+            <button onClick={()=>handleSort('createdAt')} >sort</button>
           </div>
           <p className="mt-1 text-sm text-neutral-500">
             {activeTab === 'calendar'
@@ -451,51 +453,51 @@ export const StudentAttendancePage: React.FC = () => {
             </div>
 
 
-            <div className="group rounded-2xl border border-amber-300/90 bg-linear-to-b from-amber-100/80 via-amber-50/50 to-white p-4.5 shadow-2xs hover:border-amber-400 hover:shadow-xs transition-all">
+            <div className="group rounded-2xl border border-amber-300/90 bg-linear-to-b from-amber-100/80 via-amber-50/50 to-white dark:border-amber-500/30 dark:from-amber-500/15 dark:via-amber-500/8 dark:to-zinc-900 p-4.5 shadow-2xs hover:border-amber-400 dark:hover:border-amber-500/50 hover:shadow-xs transition-all">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-amber-900 uppercase tracking-wider">
+                <span className="text-xs font-bold text-amber-900 dark:text-amber-300 uppercase tracking-wider">
                   Pending Review
                 </span>
-                <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-amber-200/80 text-amber-800 shadow-2xs">
+                <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-amber-200/80 dark:bg-amber-500/20 text-amber-800 dark:text-amber-300 shadow-2xs">
                   <Clock className="h-4 w-4" />
                 </div>
               </div>
-              <p className="mt-2 text-2xl font-extrabold text-amber-800">
+              <p className="mt-2 text-2xl font-extrabold text-amber-800 dark:text-amber-200">
                 {leaves.filter((l) => l.status === 'pending').length}
               </p>
-              <p className="mt-0.5 text-xs text-amber-700/80 font-medium">Awaiting faculty action</p>
+              <p className="mt-0.5 text-xs text-amber-700/80 dark:text-amber-300/80 font-medium">Awaiting faculty action</p>
             </div>
 
 
-            <div className="group rounded-2xl border border-emerald-300/90 bg-linear-to-b from-emerald-100/80 via-emerald-50/50 to-white p-4.5 shadow-2xs hover:border-emerald-400 hover:shadow-xs transition-all">
+            <div className="group rounded-2xl border border-emerald-300/90 bg-linear-to-b from-emerald-100/80 via-emerald-50/50 to-white dark:border-emerald-500/30 dark:from-emerald-500/15 dark:via-emerald-500/8 dark:to-zinc-900 p-4.5 shadow-2xs hover:border-emerald-400 dark:hover:border-emerald-500/50 hover:shadow-xs transition-all">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-emerald-900 uppercase tracking-wider">
+                <span className="text-xs font-bold text-emerald-900 dark:text-emerald-300 uppercase tracking-wider">
                   Approved
                 </span>
-                <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-emerald-200/80 text-emerald-800 shadow-2xs">
+                <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-emerald-200/80 dark:bg-emerald-500/20 text-emerald-800 dark:text-emerald-300 shadow-2xs">
                   <CheckCircle2 className="h-4 w-4" />
                 </div>
               </div>
-              <p className="mt-2 text-2xl font-extrabold text-emerald-800">
+              <p className="mt-2 text-2xl font-extrabold text-emerald-800 dark:text-emerald-200">
                 {leaves.filter((l) => l.status === 'approved').length}
               </p>
-              <p className="mt-0.5 text-xs text-emerald-700/80 font-medium">Granted requests</p>
+              <p className="mt-0.5 text-xs text-emerald-700/80 dark:text-emerald-300/80 font-medium">Granted requests</p>
             </div>
 
 
-            <div className="group rounded-2xl border border-rose-300/90 bg-linear-to-b from-rose-100/80 via-rose-50/50 to-white p-4.5 shadow-2xs hover:border-rose-400 hover:shadow-xs transition-all">
+            <div className="group rounded-2xl border border-rose-300/90 bg-linear-to-b from-rose-100/80 via-rose-50/50 to-white dark:border-rose-500/30 dark:from-rose-500/15 dark:via-rose-500/8 dark:to-zinc-900 p-4.5 shadow-2xs hover:border-rose-400 dark:hover:border-rose-500/50 hover:shadow-xs transition-all">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-rose-900 uppercase tracking-wider">
+                <span className="text-xs font-bold text-rose-900 dark:text-rose-300 uppercase tracking-wider">
                   Rejected
                 </span>
-                <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-rose-200/80 text-rose-800 shadow-2xs">
+                <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-rose-200/80 dark:bg-rose-500/20 text-rose-800 dark:text-rose-300 shadow-2xs">
                   <XCircle className="h-4 w-4" />
                 </div>
               </div>
-              <p className="mt-2 text-2xl font-extrabold text-rose-800">
+              <p className="mt-2 text-2xl font-extrabold text-rose-800 dark:text-rose-200">
                 {leaves.filter((l) => l.status === 'rejected').length}
               </p>
-              <p className="mt-0.5 text-xs text-rose-700/80 font-medium">Declined requests</p>
+              <p className="mt-0.5 text-xs text-rose-700/80 dark:text-rose-300/80 font-medium">Declined requests</p>
             </div>
           </div>
 
@@ -529,11 +531,11 @@ export const StudentAttendancePage: React.FC = () => {
                   className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition cursor-pointer ${
                     leaveFilter === tab.id
                       ? tab.id === 'pending'
-                        ? 'bg-amber-100 text-amber-900 border border-amber-300 shadow-2xs'
+                        ? 'bg-amber-100 text-amber-900 border border-amber-300 dark:bg-amber-500/20 dark:text-amber-200 dark:border-amber-500/40 shadow-2xs'
                         : tab.id === 'approved'
-                        ? 'bg-emerald-100 text-emerald-900 border border-emerald-300 shadow-2xs'
+                        ? 'bg-emerald-100 text-emerald-900 border border-emerald-300 dark:bg-emerald-500/20 dark:text-emerald-200 dark:border-emerald-500/40 shadow-2xs'
                         : tab.id === 'rejected'
-                        ? 'bg-rose-100 text-rose-900 border border-rose-300 shadow-2xs'
+                        ? 'bg-rose-100 text-rose-900 border border-rose-300 dark:bg-rose-500/20 dark:text-rose-200 dark:border-rose-500/40 shadow-2xs'
                         : 'bg-white text-neutral-800 shadow-2xs border border-neutral-200'
                       : 'text-neutral-500 hover:text-neutral-800'
                   }`}
@@ -543,11 +545,11 @@ export const StudentAttendancePage: React.FC = () => {
                     className={`rounded-full px-1.5 py-0.2 text-[10px] ${
                       leaveFilter === tab.id
                         ? tab.id === 'pending'
-                          ? 'bg-amber-200/90 text-amber-900 font-bold'
+                          ? 'bg-amber-200/90 text-amber-900 dark:bg-amber-500/30 dark:text-amber-100 font-bold'
                           : tab.id === 'approved'
-                          ? 'bg-emerald-200/90 text-emerald-900 font-bold'
+                          ? 'bg-emerald-200/90 text-emerald-900 dark:bg-emerald-500/30 dark:text-emerald-100 font-bold'
                           : tab.id === 'rejected'
-                          ? 'bg-rose-200/90 text-rose-900 font-bold'
+                          ? 'bg-rose-200/90 text-rose-900 dark:bg-rose-500/30 dark:text-rose-100 font-bold'
                           : 'bg-neutral-100 text-neutral-700 font-bold'
                         : 'bg-neutral-200/60 text-neutral-500'
                     }`}
@@ -629,24 +631,24 @@ export const StudentAttendancePage: React.FC = () => {
                 const days = calculateDays(leave.startDate, leave.endDate);
                 const cardColorStyle =
                   leave.status === 'approved'
-                    ? 'border-emerald-300/80 bg-linear-to-br from-emerald-50/70 via-white to-emerald-50/30 hover:border-emerald-400'
+                    ? 'border-emerald-300/80 bg-linear-to-br from-emerald-50/70 via-white to-emerald-50/30 hover:border-emerald-400 dark:border-emerald-500/30 dark:from-emerald-500/12 dark:via-zinc-900 dark:to-zinc-900 dark:hover:border-emerald-500/50'
                     : leave.status === 'pending'
-                    ? 'border-amber-300/80 bg-linear-to-br from-amber-50/70 via-white to-amber-50/30 hover:border-amber-400'
-                    : 'border-rose-300/80 bg-linear-to-br from-rose-50/70 via-white to-rose-50/30 hover:border-rose-400';
+                    ? 'border-amber-300/80 bg-linear-to-br from-amber-50/70 via-white to-amber-50/30 hover:border-amber-400 dark:border-amber-500/30 dark:from-amber-500/12 dark:via-zinc-900 dark:to-zinc-900 dark:hover:border-amber-500/50'
+                    : 'border-rose-300/80 bg-linear-to-br from-rose-50/70 via-white to-rose-50/30 hover:border-rose-400 dark:border-rose-500/30 dark:from-rose-500/12 dark:via-zinc-900 dark:to-zinc-900 dark:hover:border-rose-500/50';
 
                 const dateBannerStyle =
                   leave.status === 'approved'
-                    ? 'bg-emerald-100/60 border-emerald-200 text-emerald-950'
+                    ? 'bg-emerald-100/60 border-emerald-200 text-emerald-950 dark:bg-emerald-500/15 dark:border-emerald-500/30 dark:text-emerald-200'
                     : leave.status === 'pending'
-                    ? 'bg-amber-100/60 border-amber-200 text-amber-950'
-                    : 'bg-rose-100/60 border-rose-200 text-rose-950';
+                    ? 'bg-amber-100/60 border-amber-200 text-amber-950 dark:bg-amber-500/15 dark:border-amber-500/30 dark:text-amber-200'
+                    : 'bg-rose-100/60 border-rose-200 text-rose-950 dark:bg-rose-500/15 dark:border-rose-500/30 dark:text-rose-200';
 
                 const daysBadgeStyle =
                   leave.status === 'approved'
-                    ? 'bg-emerald-200/90 text-emerald-900 border border-emerald-300/80'
+                    ? 'bg-emerald-200/90 text-emerald-900 border border-emerald-300/80 dark:bg-emerald-500/25 dark:text-emerald-200 dark:border-emerald-500/40'
                     : leave.status === 'pending'
-                    ? 'bg-amber-200/90 text-amber-900 border border-amber-300/80'
-                    : 'bg-rose-200/90 text-rose-900 border border-rose-300/80';
+                    ? 'bg-amber-200/90 text-amber-900 border border-amber-300/80 dark:bg-amber-500/25 dark:text-amber-200 dark:border-amber-500/40'
+                    : 'bg-rose-200/90 text-rose-900 border border-rose-300/80 dark:bg-rose-500/25 dark:text-rose-200 dark:border-rose-500/40';
 
                 return (
                   <div
@@ -717,7 +719,7 @@ export const StudentAttendancePage: React.FC = () => {
 
   {/* Card Footer */}
                     <div className="flex items-center justify-between pt-3 border-t border-neutral-100 text-xs text-neutral-400">
-                      <span style={{color:'black'}} >Applied on {formatDateDisplay(leave.appliedAt)}</span>
+                      <span className="text-neutral-500 dark:text-zinc-400">Applied on {formatDateDisplay(leave.appliedAt)}</span>
                       {leave.status === 'pending' && (
                         <div className="flex items-center gap-1.5">
                           <button

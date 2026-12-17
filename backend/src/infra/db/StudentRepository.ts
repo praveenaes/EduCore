@@ -129,7 +129,7 @@ export class StudentRepository
 
     return {
       students: docs.map(doc => StudentMapper.toDomain(doc)),
-      total,
+      total
     };
   }
 

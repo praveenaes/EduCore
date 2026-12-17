@@ -144,7 +144,9 @@ export const ChatSidebar: React.FC<ChatSidebarProps> = ({
                 key={group.id}
                 onClick={() => onSelectGroup(group)}
                 className={`w-full p-3.5 text-left flex items-start gap-3 transition-colors ${
-                  isSelected ? 'bg-indigo-50/70' : 'hover:bg-gray-50'
+                  isSelected
+                    ? 'bg-indigo-50/70 dark:bg-indigo-500/15'
+                    : 'hover:bg-gray-50 dark:hover:bg-zinc-800/70'
                 }`}
               >
 {/* custom /All/AI tutor */}

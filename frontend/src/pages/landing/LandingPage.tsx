@@ -84,9 +84,9 @@ export const LandingPage: React.FC = () => {
   };
 
   return (
-    <div id="top" className="min-h-screen bg-[#f8fafc] text-[#1e293b] font-sans">
+    <div id="top" className="min-h-screen bg-[#f8fafc] dark:bg-zinc-950 text-[#1e293b] dark:text-zinc-100 font-sans">
       {/* ─── HEADER ─── */}
-      <header className="sticky top-0 z-50 w-full border-b border-indigo-100/80 bg-white/90 backdrop-blur-md">
+      <header className="sticky top-0 z-50 w-full border-b border-indigo-100/80 dark:border-zinc-800 bg-white/90 backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
           <div
             onClick={() => scrollToSection('top')}
@@ -103,7 +103,7 @@ export const LandingPage: React.FC = () => {
                 <GraduationCap className="h-6 w-6" />
               </div>
             )}
-            <span className="text-xl font-extrabold tracking-tight bg-gradient-to-r from-brand-900 to-indigo-700 bg-clip-text text-transparent">
+            <span className="text-xl font-extrabold tracking-tight bg-gradient-to-r from-brand-900 to-indigo-700 dark:from-blue-400 dark:to-indigo-300 bg-clip-text text-transparent">
               {orgName}
             </span>
           </div>
@@ -118,8 +118,8 @@ export const LandingPage: React.FC = () => {
                   onClick={() => scrollToSection(item.id)}
                   className={`rounded-xl px-3 py-1.5 transition-all duration-200 cursor-pointer border ${
                     isActive
-                      ? 'bg-indigo-50 text-indigo-700 border-indigo-200/80 shadow-2xs font-bold'
-                      : 'text-slate-600 border-transparent hover:bg-slate-100 hover:text-indigo-600'
+                      ? 'bg-indigo-50 text-indigo-700 border-indigo-200/80 dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-indigo-500/30 shadow-2xs font-bold'
+                      : 'text-slate-600 border-transparent hover:bg-slate-100 hover:text-indigo-600 dark:text-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-indigo-300'
                   }`}
                 >
                   {item.label}
@@ -133,8 +133,8 @@ export const LandingPage: React.FC = () => {
             onClick={() => scrollToSection('top')}
             className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 transition-all duration-200 cursor-pointer border ${
               activeSection === 'top'
-                ? 'bg-indigo-50 text-indigo-700 border-indigo-200/80 shadow-2xs'
-                : 'text-slate-600 border-transparent hover:bg-slate-100 hover:text-indigo-700'
+                ? 'bg-indigo-50 text-indigo-700 border-indigo-200/80 dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-indigo-500/30 shadow-2xs'
+                : 'text-slate-600 border-transparent hover:bg-slate-100 hover:text-indigo-700 dark:text-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-indigo-300'
             }`}
           >
             <Home className="h-4 w-4" />
@@ -144,7 +144,7 @@ export const LandingPage: React.FC = () => {
       </header>
 
       {/* ─── HERO SECTION ─── */}
-      <section className="relative overflow-hidden bg-gradient-to-br from-blue-50/90 via-white to-violet-50/80 pt-10 pb-20">
+      <section className="relative overflow-hidden bg-gradient-to-br from-blue-50/90 via-white to-violet-50/80 dark:from-zinc-950 dark:via-zinc-900 dark:to-zinc-950 pt-10 pb-20">
         {/* Ambient Decorative Color Blobs */}
         <div className="pointer-events-none absolute -top-24 -left-24 h-80 w-80 rounded-full bg-blue-400/15 blur-3xl" />
         <div className="pointer-events-none absolute top-20 right-0 h-96 w-96 rounded-full bg-violet-400/15 blur-3xl" />
@@ -155,8 +155,8 @@ export const LandingPage: React.FC = () => {
             {/* Left Content + Portal Login Buttons */}
             <div className="lg:col-span-5 space-y-8">
               <div className="space-y-4">
-                <div className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-indigo-50 to-blue-50 border border-indigo-200/80 px-3.5 py-1 text-xs font-bold text-indigo-700 shadow-2xs">
-                  <Sparkles className="h-3.5 w-3.5 text-indigo-600" />
+                <div className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-indigo-50 to-blue-50 dark:from-indigo-500/15 dark:to-blue-500/15 border border-indigo-200/80 dark:border-indigo-500/30 px-3.5 py-1 text-xs font-bold text-indigo-700 dark:text-indigo-300 shadow-2xs">
+                  <Sparkles className="h-3.5 w-3.5 text-indigo-600 dark:text-indigo-400" />
                   <span>Complete Academic & Mentoring Platform</span>
                 </div>
                 <h1 className="text-4xl font-extrabold tracking-tight text-slate-900 sm:text-5xl lg:leading-[1.15]">
@@ -176,15 +176,15 @@ export const LandingPage: React.FC = () => {
                 {/* Admin Login */}
                 <div
                   onClick={() => navigate('/admin/login')}
-                  className="group flex items-center justify-between rounded-2xl border border-blue-200/70 bg-white/90 p-4 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-blue-400 hover:bg-gradient-to-r hover:from-blue-50/70 hover:to-white hover:shadow-md cursor-pointer"
+                  className="group flex items-center justify-between rounded-2xl border border-blue-200/70 bg-white/90 p-4 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-blue-400 hover:bg-gradient-to-r hover:from-blue-50/70 hover:to-white dark:border-blue-500/30 dark:bg-zinc-900/90 dark:hover:border-blue-400/60 dark:hover:from-blue-500/15 dark:hover:to-zinc-900 hover:shadow-md cursor-pointer"
                 >
                   <div className="flex items-center gap-4">
                     <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br from-blue-500 to-indigo-600 text-white shadow-sm shadow-blue-500/25">
                       <Shield className="h-6 w-6" />
                     </div>
                     <div>
-                      <h3 className="font-bold text-slate-900">Admin Login</h3>
-                      <p className="text-xs text-slate-500">Manage academy operations</p>
+                      <h3 className="font-bold text-slate-900 dark:text-zinc-100">Admin Login</h3>
+                      <p className="text-xs text-slate-500 dark:text-zinc-400">Manage academy operations</p>
                     </div>
                   </div>
                   <div className="flex h-9 w-9 items-center justify-center rounded-full bg-blue-600 text-white shadow-xs transition-transform group-hover:translate-x-1">
@@ -195,15 +195,15 @@ export const LandingPage: React.FC = () => {
                 {/* Student Login */}
                 <div
                   onClick={() => navigate('/student/login')}
-                  className="group flex items-center justify-between rounded-2xl border border-emerald-200/70 bg-white/90 p-4 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-emerald-400 hover:bg-gradient-to-r hover:from-emerald-50/70 hover:to-white hover:shadow-md cursor-pointer"
+                  className="group flex items-center justify-between rounded-2xl border border-emerald-200/70 bg-white/90 p-4 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-emerald-400 hover:bg-gradient-to-r hover:from-emerald-50/70 hover:to-white dark:border-emerald-500/30 dark:bg-zinc-900/90 dark:hover:border-emerald-400/60 dark:hover:from-emerald-500/15 dark:hover:to-zinc-900 hover:shadow-md cursor-pointer"
                 >
                   <div className="flex items-center gap-4">
                     <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white shadow-sm shadow-emerald-500/25">
                       <GraduationCap className="h-6 w-6" />
                     </div>
                     <div>
-                      <h3 className="font-bold text-slate-900">Student Login</h3>
-                      <p className="text-xs text-slate-500">Access classes, AI tutor, chat & progress</p>
+                      <h3 className="font-bold text-slate-900 dark:text-zinc-100">Student Login</h3>
+                      <p className="text-xs text-slate-500 dark:text-zinc-400">Access classes, AI tutor, chat & progress</p>
                     </div>
                   </div>
                   <div className="flex h-9 w-9 items-center justify-center rounded-full bg-emerald-600 text-white shadow-xs transition-transform group-hover:translate-x-1">
@@ -214,15 +214,15 @@ export const LandingPage: React.FC = () => {
                 {/* Teacher Login */}
                 <div
                   onClick={() => navigate('/teacher/login')}
-                  className="group flex items-center justify-between rounded-2xl border border-purple-200/70 bg-white/90 p-4 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-purple-400 hover:bg-gradient-to-r hover:from-purple-50/70 hover:to-white hover:shadow-md cursor-pointer"
+                  className="group flex items-center justify-between rounded-2xl border border-purple-200/70 bg-white/90 p-4 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-purple-400 hover:bg-gradient-to-r hover:from-purple-50/70 hover:to-white dark:border-purple-500/30 dark:bg-zinc-900/90 dark:hover:border-purple-400/60 dark:hover:from-purple-500/15 dark:hover:to-zinc-900 hover:shadow-md cursor-pointer"
                 >
                   <div className="flex items-center gap-4">
                     <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br from-purple-500 to-fuchsia-600 text-white shadow-sm shadow-purple-500/25">
                       <Users className="h-6 w-6" />
                     </div>
                     <div>
-                      <h3 className="font-bold text-slate-900">Teacher Login</h3>
-                      <p className="text-xs text-slate-500">Mentor students, review work & track batches</p>
+                      <h3 className="font-bold text-slate-900 dark:text-zinc-100">Teacher Login</h3>
+                      <p className="text-xs text-slate-500 dark:text-zinc-400">Mentor students, review work & track batches</p>
                     </div>
                   </div>
                   <div className="flex h-9 w-9 items-center justify-center rounded-full bg-purple-600 text-white shadow-xs transition-transform group-hover:translate-x-1">
@@ -341,45 +341,45 @@ export const LandingPage: React.FC = () => {
       </section>
 
       {/* ─── STUDENT ACADEMIC GROWTH: MENTORING, CHAT, AI TUTOR & REAL-TIME ALERTS ─── */}
-      <section id="mentoring" className="bg-gradient-to-b from-white via-indigo-50/35 to-white border-t border-indigo-100/70 py-20">
+      <section id="mentoring" className="bg-gradient-to-b from-white via-indigo-50/35 to-white dark:from-zinc-950 dark:via-zinc-900/60 dark:to-zinc-950 border-t border-indigo-100/70 dark:border-zinc-800 py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-14 space-y-3">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-indigo-50 to-purple-50 border border-indigo-200 px-3.5 py-1 text-xs font-bold text-indigo-700">
-              <Sparkles className="h-3.5 w-3.5 text-indigo-600" />
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-indigo-50 to-purple-50 dark:from-indigo-500/15 dark:to-purple-500/15 border border-indigo-200 dark:border-indigo-500/30 px-3.5 py-1 text-xs font-bold text-indigo-700 dark:text-indigo-300">
+              <Sparkles className="h-3.5 w-3.5 text-indigo-600 dark:text-indigo-400" />
               Continuous Student Support
             </span>
-            <h2 className="text-3xl font-bold tracking-tight text-slate-900">
+            <h2 className="text-3xl font-bold tracking-tight text-slate-900 dark:text-zinc-100">
               Developing Academic Skills in Every Way
             </h2>
-            <p className="text-slate-500 max-w-2xl mx-auto text-sm">
+            <p className="text-slate-500 dark:text-zinc-400 max-w-2xl mx-auto text-sm">
               Beyond classroom teaching, {orgName} equips students with direct faculty mentoring, group doubt-clearing rooms, 24/7 AI Tutor assistance, and instant real-time notifications.
             </p>
           </div>
 
           <div className="grid gap-8 lg:grid-cols-3">
             {/* 1. One-to-One & Group Mentoring Chat */}
-            <div className="rounded-3xl border border-blue-200/80 border-t-4 border-t-blue-500 bg-gradient-to-b from-blue-50/70 via-white to-white p-7 shadow-sm hover:shadow-md transition-all flex flex-col justify-between">
+            <div className="rounded-3xl border border-blue-200/80 dark:border-blue-500/25 border-t-4 border-t-blue-500 bg-gradient-to-b from-blue-50/70 via-white to-white dark:from-blue-500/10 dark:via-zinc-900 dark:to-zinc-900 p-7 shadow-sm hover:shadow-md transition-all flex flex-col justify-between">
               <div className="space-y-4">
                 <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-500 to-cyan-500 text-white shadow-md shadow-blue-500/20">
                   <MessageSquare className="h-6 w-6" />
                 </div>
-                <h3 className="text-lg font-bold text-slate-900">
+                <h3 className="text-lg font-bold text-slate-900 dark:text-zinc-100">
                   1-on-1 & Group Mentoring Chat
                 </h3>
-                <p className="text-xs text-slate-600 leading-relaxed">
+                <p className="text-xs text-slate-600 dark:text-zinc-400 leading-relaxed">
                   Students connect directly with teachers and batchmates via real-time chat for one-to-one mentoring, group doubt-clearing discussions, and coordinating extra remedial classes.
                 </p>
-                <ul className="space-y-2 pt-1 text-xs text-slate-600">
+                <ul className="space-y-2 pt-1 text-xs text-slate-600 dark:text-zinc-300">
                   <li className="flex items-center gap-2">
-                    <Check className="h-4 w-4 text-blue-600 shrink-0" />
+                    <Check className="h-4 w-4 text-blue-600 dark:text-blue-400 shrink-0" />
                     Direct 1-on-1 teacher-student mentoring
                   </li>
                   <li className="flex items-center gap-2">
-                    <Check className="h-4 w-4 text-blue-600 shrink-0" />
+                    <Check className="h-4 w-4 text-blue-600 dark:text-blue-400 shrink-0" />
                     Batch study groups & doubt-clearing sessions
                   </li>
                   <li className="flex items-center gap-2">
-                    <Check className="h-4 w-4 text-blue-600 shrink-0" />
+                    <Check className="h-4 w-4 text-blue-600 dark:text-blue-400 shrink-0" />
                     Quick coordination for additional extra classes
                   </li>
                 </ul>
@@ -387,14 +387,14 @@ export const LandingPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => navigate('/student/login')}
-                className="mt-6 inline-flex items-center gap-1.5 text-xs font-bold text-blue-600 hover:text-blue-700 hover:underline cursor-pointer"
+                className="mt-6 inline-flex items-center gap-1.5 text-xs font-bold text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 hover:underline cursor-pointer"
               >
                 Open Student Chat Portal <ArrowRight className="h-3.5 w-3.5" />
               </button>
             </div>
 
             {/* 2. 24/7 AI Tutor Assistant */}
-            <div className="rounded-3xl border border-indigo-200/90 border-t-4 border-t-indigo-600 bg-gradient-to-b from-indigo-50/80 via-white to-white p-7 shadow-sm hover:shadow-md transition-all flex flex-col justify-between">
+            <div className="rounded-3xl border border-indigo-200/90 dark:border-indigo-500/25 border-t-4 border-t-indigo-600 bg-gradient-to-b from-indigo-50/80 via-white to-white dark:from-indigo-500/10 dark:via-zinc-900 dark:to-zinc-900 p-7 shadow-sm hover:shadow-md transition-all flex flex-col justify-between">
               <div className="space-y-4">
                 <div className="flex items-center justify-between">
                   <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white shadow-md shadow-indigo-500/25">
@@ -404,14 +404,14 @@ export const LandingPage: React.FC = () => {
                     24/7 Available
                   </span>
                 </div>
-                <h3 className="text-lg font-bold text-slate-900">
+                <h3 className="text-lg font-bold text-slate-900 dark:text-zinc-100">
                   Always-On AI Tutor Support
                 </h3>
-                <p className="text-xs text-slate-600 leading-relaxed">
+                <p className="text-xs text-slate-600 dark:text-zinc-400 leading-relaxed">
                   Even when faculty members are offline or after academy hours, students have an integrated AI Tutor inside chat to explain tough concepts, walk through problem steps, and clear doubts immediately.
                 </p>
-                <div className="rounded-2xl bg-gradient-to-br from-slate-50 to-indigo-50/50 border border-indigo-100 p-3.5 space-y-2 text-[11px]">
-                  <div className="rounded-lg bg-white border border-slate-200/80 px-2.5 py-1.5 text-slate-700 shadow-2xs">
+                <div className="rounded-2xl bg-gradient-to-br from-slate-50 to-indigo-50/50 dark:from-zinc-950 dark:to-zinc-900 border border-indigo-100 dark:border-indigo-500/25 p-3.5 space-y-2 text-[11px]">
+                  <div className="rounded-lg bg-white dark:bg-zinc-800 border border-slate-200/80 dark:border-zinc-700 px-2.5 py-1.5 text-slate-700 dark:text-zinc-200 shadow-2xs">
                     “Can you explain quadratic factorization step by step?”
                   </div>
                   <div className="rounded-lg bg-gradient-to-r from-indigo-600 to-violet-600 px-2.5 py-1.5 text-white shadow-xs">
@@ -422,35 +422,35 @@ export const LandingPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => navigate('/student/login')}
-                className="mt-6 inline-flex items-center gap-1.5 text-xs font-bold text-indigo-600 hover:text-indigo-700 hover:underline cursor-pointer"
+                className="mt-6 inline-flex items-center gap-1.5 text-xs font-bold text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300 hover:underline cursor-pointer"
               >
                 Try AI Tutor in Student Portal <ArrowRight className="h-3.5 w-3.5" />
               </button>
             </div>
 
             {/* 3. Real-Time Notifications & Sudden Information */}
-            <div className="rounded-3xl border border-amber-200/80 border-t-4 border-t-amber-500 bg-gradient-to-b from-amber-50/70 via-white to-white p-7 shadow-sm hover:shadow-md transition-all flex flex-col justify-between">
+            <div className="rounded-3xl border border-amber-200/80 dark:border-amber-500/25 border-t-4 border-t-amber-500 bg-gradient-to-b from-amber-50/70 via-white to-white dark:from-amber-500/10 dark:via-zinc-900 dark:to-zinc-900 p-7 shadow-sm hover:shadow-md transition-all flex flex-col justify-between">
               <div className="space-y-4">
                 <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-amber-500 to-orange-500 text-white shadow-md shadow-amber-500/20">
                   <Bell className="h-6 w-6" />
                 </div>
-                <h3 className="text-lg font-bold text-slate-900">
+                <h3 className="text-lg font-bold text-slate-900 dark:text-zinc-100">
                   Instant Alerts & Announcements
                 </h3>
-                <p className="text-xs text-slate-600 leading-relaxed">
+                <p className="text-xs text-slate-600 dark:text-zinc-400 leading-relaxed">
                   For sudden schedule changes, extra classes, exam notices, fee reminders, or leave approvals, {orgName} broadcasts real-time notifications directly to students and faculty.
                 </p>
-                <ul className="space-y-2 pt-1 text-xs text-slate-600">
+                <ul className="space-y-2 pt-1 text-xs text-slate-600 dark:text-zinc-300">
                   <li className="flex items-center gap-2">
-                    <Check className="h-4 w-4 text-amber-600 shrink-0" />
+                    <Check className="h-4 w-4 text-amber-600 dark:text-amber-400 shrink-0" />
                     Real-time Socket.IO bell alerts & unread badges
                   </li>
                   <li className="flex items-center gap-2">
-                    <Check className="h-4 w-4 text-amber-600 shrink-0" />
+                    <Check className="h-4 w-4 text-amber-600 dark:text-amber-400 shrink-0" />
                     Targeted by Campus, Course, Batch, or Student
                   </li>
                   <li className="flex items-center gap-2">
-                    <Check className="h-4 w-4 text-amber-600 shrink-0" />
+                    <Check className="h-4 w-4 text-amber-600 dark:text-amber-400 shrink-0" />
                     Latest announcements pinned on every dashboard
                   </li>
                 </ul>
@@ -458,7 +458,7 @@ export const LandingPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => scrollToSection('portals')}
-                className="mt-6 inline-flex items-center gap-1.5 text-xs font-bold text-amber-700 hover:text-amber-800 hover:underline cursor-pointer"
+                className="mt-6 inline-flex items-center gap-1.5 text-xs font-bold text-amber-700 dark:text-amber-400 hover:text-amber-800 dark:hover:text-amber-300 hover:underline cursor-pointer"
               >
                 Access Role Portals <ArrowRight className="h-3.5 w-3.5" />
               </button>
@@ -468,16 +468,16 @@ export const LandingPage: React.FC = () => {
       </section>
 
       {/* ─── ALL CORE ACADEMY MODULES GRID ─── */}
-      <section id="features" className="bg-gradient-to-b from-slate-50 to-blue-50/40 border-t border-slate-200/70 py-20">
+      <section id="features" className="bg-gradient-to-b from-slate-50 to-blue-50/40 dark:from-zinc-950 dark:to-zinc-900 border-t border-slate-200/70 dark:border-zinc-800 py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-14 space-y-3">
-            <span className="inline-flex items-center rounded-full bg-blue-50 border border-blue-200 px-3 py-1 text-xs font-bold text-blue-700">
+            <span className="inline-flex items-center rounded-full bg-blue-50 dark:bg-blue-500/15 border border-blue-200 dark:border-blue-500/30 px-3 py-1 text-xs font-bold text-blue-700 dark:text-blue-300">
               All-in-One Suite
             </span>
-            <h2 className="text-3xl font-bold tracking-tight text-slate-900">
+            <h2 className="text-3xl font-bold tracking-tight text-slate-900 dark:text-zinc-100">
               Standardized Academy Management Modules
             </h2>
-            <p className="text-slate-500 max-w-2xl mx-auto text-sm">
+            <p className="text-slate-500 dark:text-zinc-400 max-w-2xl mx-auto text-sm">
               Every workflow implemented inside {orgName} — built to streamline academics, communication, and administration.
             </p>
           </div>
@@ -596,7 +596,7 @@ export const LandingPage: React.FC = () => {
                 {programs.map((prog) => (
                   <div
                     key={prog.id}
-                    className="rounded-2xl border border-indigo-100 border-l-4 border-l-indigo-500 bg-gradient-to-br from-indigo-50/40 via-white to-white p-5 hover:shadow-md transition-all"
+                    className="rounded-2xl border border-indigo-100 dark:border-indigo-500/25 border-l-4 border-l-indigo-500 bg-gradient-to-br from-indigo-50/40 via-white to-white dark:from-indigo-500/10 dark:via-zinc-900 dark:to-zinc-900 p-5 hover:shadow-md transition-all"
                   >
                     <div className="flex items-center justify-between gap-2">
                       <h4 className="font-bold text-slate-900">{prog.name}</h4>
@@ -669,25 +669,25 @@ export const LandingPage: React.FC = () => {
       </section>
 
       {/* ─── DYNAMIC CAMPUSES / CENTERS SECTION ─── */}
-      <section id="campuses" className="bg-gradient-to-b from-teal-50/40 via-slate-50 to-white border-t border-slate-200/70 py-20">
+      <section id="campuses" className="bg-gradient-to-b from-teal-50/40 via-slate-50 to-white dark:from-zinc-950 dark:via-zinc-900 dark:to-zinc-950 border-t border-slate-200/70 dark:border-zinc-800 py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
             <div>
-              <span className="inline-flex items-center rounded-full bg-teal-50 border border-teal-200 px-3 py-0.5 text-xs font-bold uppercase tracking-wider text-teal-700">
+              <span className="inline-flex items-center rounded-full bg-teal-50 dark:bg-teal-500/15 border border-teal-200 dark:border-teal-500/30 px-3 py-0.5 text-xs font-bold uppercase tracking-wider text-teal-700 dark:text-teal-300">
                 Locations
               </span>
-              <h2 className="text-3xl font-bold text-slate-900 mt-2">Our Campuses & Learning Centers</h2>
-              <p className="text-sm text-slate-500 mt-1">
+              <h2 className="text-3xl font-bold text-slate-900 dark:text-zinc-100 mt-2">Our Campuses & Learning Centers</h2>
+              <p className="text-sm text-slate-500 dark:text-zinc-400 mt-1">
                 Active regional centers connected to {orgName}.
               </p>
             </div>
-            <span className="self-start sm:self-auto rounded-full bg-teal-50 border border-teal-200 px-3.5 py-1 text-xs font-bold text-teal-700">
+            <span className="self-start sm:self-auto rounded-full bg-teal-50 dark:bg-teal-500/15 border border-teal-200 dark:border-teal-500/30 px-3.5 py-1 text-xs font-bold text-teal-700 dark:text-teal-300">
               {formatStat(stats?.activeCenters)} Active Centers
             </span>
           </div>
 
           {centers.length === 0 ? (
-            <div className="rounded-2xl border border-dashed border-slate-200 bg-white p-8 text-center text-xs text-slate-400">
+            <div className="rounded-2xl border border-dashed border-slate-200 dark:border-zinc-800 bg-white p-8 text-center text-xs text-slate-400">
               Active learning centers added by administration will appear here.
             </div>
           ) : (
@@ -695,7 +695,7 @@ export const LandingPage: React.FC = () => {
               {centers.map((center) => (
                 <div
                   key={center.id}
-                  className="rounded-2xl border border-teal-100 border-t-4 border-t-teal-500 bg-white p-5 shadow-xs hover:shadow-md transition-all space-y-3"
+                  className="rounded-2xl border border-teal-100 dark:border-zinc-800 border-t-4 border-t-teal-500 bg-white p-5 shadow-xs hover:shadow-md transition-all space-y-3"
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div className="flex items-center gap-2.5">
@@ -703,17 +703,17 @@ export const LandingPage: React.FC = () => {
                         <MapPin className="h-4 w-4" />
                       </div>
                       <div>
-                        <h4 className="font-bold text-slate-900 text-sm">{center.name}</h4>
-                        <p className="text-xs text-slate-500">
+                        <h4 className="font-bold text-slate-900 dark:text-zinc-100 text-sm">{center.name}</h4>
+                        <p className="text-xs text-slate-500 dark:text-zinc-400">
                           {[center.city, center.state].filter(Boolean).join(', ') || 'Campus'}
                         </p>
                       </div>
                     </div>
-                    <span className="rounded bg-teal-50 border border-teal-200 px-2 py-0.5 text-[10px] font-mono font-bold text-teal-700">
+                    <span className="rounded bg-teal-50 dark:bg-teal-500/15 border border-teal-200 dark:border-teal-500/30 px-2 py-0.5 text-[10px] font-mono font-bold text-teal-700 dark:text-teal-300">
                       {center.code}
                     </span>
                   </div>
-                  <div className="pt-2.5 border-t border-slate-100 space-y-1.5 text-xs text-slate-600">
+                  <div className="pt-2.5 border-t border-slate-100 dark:border-zinc-800 space-y-1.5 text-xs text-slate-600 dark:text-zinc-400">
                     <div className="flex items-center gap-2">
                       <Phone className="h-3.5 w-3.5 text-teal-500" />
                       <span>{center.phone}</span>
@@ -741,13 +741,13 @@ export const LandingPage: React.FC = () => {
           </div>
 
           <div className="grid gap-8 lg:grid-cols-3">
-            <div className="bg-gradient-to-b from-blue-50/70 to-white p-6 rounded-2xl border border-blue-200/80 shadow-xs hover:shadow-md transition-all flex flex-col justify-between">
+            <div className="bg-gradient-to-b from-blue-50/70 to-white dark:from-blue-500/10 dark:to-zinc-900 p-6 rounded-2xl border border-blue-200/80 dark:border-blue-500/25 shadow-xs hover:shadow-md transition-all flex flex-col justify-between">
               <div className="space-y-4">
                 <div className="h-11 w-11 bg-gradient-to-br from-blue-500 to-indigo-600 text-white rounded-xl flex items-center justify-center shadow-sm">
                   <Shield className="h-5 w-5" />
                 </div>
-                <h4 className="font-bold text-slate-900">Administrator Portal</h4>
-                <p className="text-xs text-slate-600 leading-relaxed">
+                <h4 className="font-bold text-slate-900 dark:text-zinc-100">Administrator Portal</h4>
+                <p className="text-xs text-slate-600 dark:text-zinc-400 leading-relaxed">
                   Oversee centers, programs, admissions, fee ledgers, Razorpay refunds, broadcasts, and executive PDF reports.
                 </p>
               </div>
@@ -760,13 +760,13 @@ export const LandingPage: React.FC = () => {
               </button>
             </div>
 
-            <div className="bg-gradient-to-b from-purple-50/70 to-white p-6 rounded-2xl border border-purple-200/80 shadow-xs hover:shadow-md transition-all flex flex-col justify-between">
+            <div className="bg-gradient-to-b from-purple-50/70 to-white dark:from-purple-500/10 dark:to-zinc-900 p-6 rounded-2xl border border-purple-200/80 dark:border-purple-500/25 shadow-xs hover:shadow-md transition-all flex flex-col justify-between">
               <div className="space-y-4">
                 <div className="h-11 w-11 bg-gradient-to-br from-purple-500 to-fuchsia-600 text-white rounded-xl flex items-center justify-center shadow-sm">
                   <Users className="h-5 w-5" />
                 </div>
-                <h4 className="font-bold text-slate-900">Teacher Portal</h4>
-                <p className="text-xs text-slate-600 leading-relaxed">
+                <h4 className="font-bold text-slate-900 dark:text-zinc-100">Teacher Portal</h4>
+                <p className="text-xs text-slate-600 dark:text-zinc-400 leading-relaxed">
                   Mark batch attendance, review homework & extensions, approve leaves, mentor via chat, and enter assessment marks.
                 </p>
               </div>
@@ -779,7 +779,7 @@ export const LandingPage: React.FC = () => {
               </button>
             </div>
 
-            <div className="bg-gradient-to-b from-emerald-50/70 to-white p-6 rounded-2xl border border-emerald-200/80 shadow-xs hover:shadow-md transition-all flex flex-col justify-between">
+            <div className="bg-gradient-to-b from-emerald-50/70 to-white dark:from-emerald-500/10 dark:to-zinc-900 p-6 rounded-2xl border border-emerald-200/80 dark:border-emerald-500/25 shadow-xs hover:shadow-md transition-all flex flex-col justify-between">
               <div className="space-y-4">
                 <div className="h-11 w-11 bg-gradient-to-br from-emerald-500 to-teal-600 text-white rounded-xl flex items-center justify-center shadow-sm">
                   <GraduationCap className="h-5 w-5" />

@@ -33,6 +33,9 @@ export interface FeeAssignmentResponseDTO {
   studentId: string;
   userId?: string;
   amount: number;
+  penaltyAmount?: number;
+  penaltyAppliedAt?: Date | null;
+  totalAmount?: number;
   dueDate: Date;
   status: string;
   refundStatus?: string;

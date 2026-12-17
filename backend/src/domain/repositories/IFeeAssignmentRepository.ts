@@ -31,5 +31,9 @@ export interface IFeeAssignmentRepository extends IBaseRepository<FeeAssignment>
     pagination: FeeAssignmentPagination
   ): Promise<FeeAssignmentListResult>;
   findByStudentId(studentId: string): Promise<FeeAssignment[]>;
+  applyOverduePenalties(
+    penaltyAmount: number,
+    filter?: { studentId?: string; userId?: string; assignmentId?: string }
+  ): Promise<FeeAssignment[]>;
   softDelete(id: string): Promise<boolean>;
 }

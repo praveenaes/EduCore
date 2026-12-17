@@ -1,4 +1,4 @@
-export interface CreateStudentDTO {
+﻿export interface CreateStudentDTO {
   firstName: string;
   lastName: string;
   admissionNumber: string;

@@ -107,7 +107,7 @@ export const ChatMessageInput: React.FC<ChatMessageInputProps> = ({
           Only admins can send messages in this group.
         </div>
       ) : (
-        <div className="flex items-end gap-2 bg-gray-50 border border-gray-200 rounded-2xl p-1.5 focus-within:ring-2 focus-within:ring-indigo-500 focus-within:bg-white focus-within:border-transparent transition-all">
+        <div className="flex items-end gap-2 bg-gray-50 dark:bg-zinc-900 border border-gray-200 dark:border-zinc-800 rounded-2xl p-1.5 focus-within:ring-2 focus-within:ring-indigo-500 focus-within:bg-white dark:focus-within:bg-zinc-900 focus-within:border-transparent transition-all">
           <textarea
             ref={textareaRef}
             value={content}

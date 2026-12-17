@@ -115,7 +115,7 @@ export const AttendanceForm: React.FC<AttendanceFormProps> = ({
       )}
 
       {/* Date selector (Current month only) and quick controls */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-neutral-50 p-3.5 rounded-xl border border-neutral-200/70">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-neutral-50 dark:bg-zinc-900 p-3.5 rounded-xl border border-neutral-200/70">
         <div className="flex items-center gap-2">
           <Calendar className="h-4 w-4 text-brand-600 shrink-0" />
           <label className="text-xs font-semibold uppercase tracking-wider text-neutral-500">
@@ -181,7 +181,7 @@ export const AttendanceForm: React.FC<AttendanceFormProps> = ({
               </tr>
             ) : (
               records.map((record) => (
-                <tr key={record.studentId} className="hover:bg-neutral-50/70 transition-colors">
+                <tr key={record.studentId} className="hover:bg-neutral-50/70 dark:hover:bg-zinc-800/70 transition-colors">
                   <td className="px-4 py-3 font-mono text-xs font-semibold text-neutral-600 whitespace-nowrap">
                     {record.admissionNumber || '—'}
                   </td>

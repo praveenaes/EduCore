@@ -104,7 +104,7 @@ export class AssessmentScheduleRepository
       isDeleted: false,
     })
       .populate(this.populateOptions)
-      .sort({ examDate: 1, startTime: 1 });
+      .sort({ examDate: -1, startTime: 1 });
 
     const scheduleIds = docs.map((d) => d._id);
     const gradedScheduleIds = await AssessmentResultModel.distinct('scheduleId', {

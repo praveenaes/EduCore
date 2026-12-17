@@ -16,6 +16,9 @@ export interface FeeAssignment {
   studentId: string;
   userId?: string;
   amount: number;
+  penaltyAmount?: number;
+  penaltyAppliedAt?: string | null;
+  totalAmount?: number;
   dueDate: string;
   status: PaymentStatus;
   refundStatus?: RefundStatus;

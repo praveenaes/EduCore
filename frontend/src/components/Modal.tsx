@@ -40,7 +40,7 @@ export const Modal: React.FC<ModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true">
-      <div className="fixed inset-0 bg-neutral-900/40 backdrop-blur-xs transition-opacity duration-300" onClick={onClose} />
+      <div className="fixed inset-0 bg-neutral-900/40 dark:bg-black/70 backdrop-blur-xs transition-opacity duration-300" onClick={onClose} />
       <div className={`relative z-10 w-full transform rounded-2xl bg-white shadow-xl border border-neutral-200/50 transition-all duration-300 flex flex-col max-h-[90vh] ${
         size === 'xl' ? 'max-w-3xl' : size === 'lg' ? 'max-w-2xl' : 'max-w-lg'
       }`}>

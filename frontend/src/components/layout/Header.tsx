@@ -3,8 +3,9 @@ import { Link } from 'react-router-dom';
 import { useAppDispatch, useAppSelector } from '../../app/hooks';
 import { setOrganization } from '../../app/slices/organizationSlice';
 import { getOrganizationSettingsApi } from '../../api/settingsApi';
-import { Menu, MessageSquare } from 'lucide-react';
+import { Menu, MessageSquare, Sun, Moon } from 'lucide-react';
 import { NotificationDropdown } from './NotificationDropdown';
+import { useTheme } from '../../hooks/useTheme';
 
 interface HeaderProps {
   onToggleSidebar: () => void;
@@ -13,6 +14,7 @@ interface HeaderProps {
 export const Header: React.FC<HeaderProps> = ({ onToggleSidebar }) => {
   const dispatch = useAppDispatch();
   const user = useAppSelector((state) => state.auth.user);
+  const { isDark, toggleTheme } = useTheme();
   const unreadCountsByGroup = useAppSelector((state) => state.chat.unreadCountsByGroup);
 
   const unreadEntries = Object.values(unreadCountsByGroup).filter((count) => count > 0);
@@ -93,6 +95,15 @@ export const Header: React.FC<HeaderProps> = ({ onToggleSidebar }) => {
 
       {/* Right section: User Profile Info */}
       <div className="flex items-center gap-4">
+        <button
+          type="button"
+          onClick={toggleTheme}
+          className="rounded-xl p-2 text-neutral-600 transition-colors hover:bg-neutral-100 hover:text-neutral-900 dark:text-neutral-300 dark:hover:bg-neutral-800 dark:hover:text-white focus:outline-none focus:ring-2 focus:ring-brand-500/20 cursor-pointer"
+          aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+          title={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+        >
+          {isDark ? <Sun className="h-5 w-5 text-amber-400" /> : <Moon className="h-5 w-5" />}
+        </button>
         {user && (
           <Link
             to={`/${user.role.toLowerCase()}/chat`}
@@ -117,10 +128,10 @@ export const Header: React.FC<HeaderProps> = ({ onToggleSidebar }) => {
           const username = user.email.split('@')[0];
           return (
             <div className="flex items-center gap-3">
-              <div className="hidden sm:block h-6 w-px bg-neutral-200/80" />
+              <div className="hidden sm:block h-6 w-px bg-neutral-200/80 dark:bg-neutral-700" />
               <Link
                 to={`/${user.role.toLowerCase()}/settings`}
-                className="group flex items-center gap-2.5 rounded-lg border border-blue-200 bg-blue-50/90 px-2.5 py-1.5 shadow-xs hover:bg-blue-100/70 hover:border-blue-300 transition-all"
+                className="group flex items-center gap-2.5 rounded-lg border border-blue-200 bg-blue-50/90 px-2.5 py-1.5 shadow-xs hover:bg-blue-100/70 hover:border-blue-300 dark:border-blue-500/30 dark:bg-blue-500/15 dark:hover:bg-blue-500/25 dark:hover:border-blue-400/40 transition-all"
                 title="Account Settings"
               >
                 <div className="relative shrink-0">

@@ -11,6 +11,7 @@ import {
   InitFeePaymentResponseDTO,
 } from '@/application/dto/fees/feeDtos';
 import { FeePayment } from '@/domain/entities/FeePayment';
+import { FIXED_OVERDUE_PENALTY } from '@/domain/entities/FeeAssignment';
 import {
   BadRequestError,
   ForbiddenError,
@@ -35,7 +36,7 @@ export class InitFeePayment implements IInitFeePaymentUseCase {
       throw new BadRequestError('Fee assignment ID is required.');
     }
 
-    const assignment = await this._feeRepo.findById(dto.feeAssignmentId);
+    let assignment = await this._feeRepo.findById(dto.feeAssignmentId);
     if (!assignment || assignment.isDeleted) {
       throw new NotFoundError('Fee assignment not found.');
     }
@@ -50,6 +51,18 @@ export class InitFeePayment implements IInitFeePaymentUseCase {
       throw new BadRequestError('This fee assignment has already been paid.');
     }
 
+    if (assignment.status === 'pending' && new Date(assignment.dueDate) < new Date()) {
+      const [updatedAssignment] = await this._feeRepo.applyOverduePenalties(
+        FIXED_OVERDUE_PENALTY,
+        { assignmentId: assignment.id }
+      );
+      if (updatedAssignment) {
+        assignment = updatedAssignment;
+      }
+    }
+
+    const payableAmount = assignment.totalAmount;
+
     const transactionId = crypto.randomUUID();
     const assignmentIdStr = assignment.id || 'fee';
     const receipt = `rcpt_${assignmentIdStr.slice(-8)}_${Date.now().toString().slice(-6)}`;
@@ -58,7 +71,7 @@ export class InitFeePayment implements IInitFeePaymentUseCase {
     const feePayment = FeePayment.createNew({
       feeAssignmentId: assignmentIdStr,
       studentId: assignment.studentId,
-      amount: assignment.amount,
+      amount: payableAmount,
       paymentMethod: 'razorpay',
       transactionId,
     });
@@ -66,7 +79,7 @@ export class InitFeePayment implements IInitFeePaymentUseCase {
 
     // 2. Create Razorpay order
     const order = await this._paymentService.createOrder({
-      amount: assignment.amount,
+      amount: payableAmount,
       currency: 'INR',
       receipt,
       notes: {
@@ -92,7 +105,7 @@ export class InitFeePayment implements IInitFeePaymentUseCase {
       feeAssignment: {
         id: assignmentIdStr,
         title: assignment.title,
-        amount: assignment.amount,
+        amount: payableAmount,
       },
       payerName: student
         ? `${student.firstName} ${student.lastName}`.trim()

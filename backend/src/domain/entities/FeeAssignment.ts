@@ -1,3 +1,5 @@
+export const FIXED_OVERDUE_PENALTY = 50;
+
 export type PaymentStatus =
   | 'pending'
   | 'completed'
@@ -14,6 +16,8 @@ export interface FeeAssignmentProps {
   studentId: string;
   userId?: string;
   amount: number;
+  penaltyAmount?: number;
+  penaltyAppliedAt?: Date | null;
   dueDate: Date;
   status: PaymentStatus;
   refundStatus?: RefundStatus;
@@ -32,7 +36,11 @@ export class FeeAssignment {
   private _props: FeeAssignmentProps;
 
   constructor(props: FeeAssignmentProps) {
-    this._props = { ...props };
+    this._props = {
+      ...props,
+      penaltyAmount: props.penaltyAmount ?? 0,
+      penaltyAppliedAt: props.penaltyAppliedAt ?? null,
+    };
   }
 
   // Getters
@@ -54,6 +62,18 @@ export class FeeAssignment {
 
   get amount(): number {
     return this._props.amount;
+  }
+
+  get penaltyAmount(): number {
+    return this._props.penaltyAmount ?? 0;
+  }
+
+  get penaltyAppliedAt(): Date | null | undefined {
+    return this._props.penaltyAppliedAt;
+  }
+
+  get totalAmount(): number {
+    return this._props.amount + (this._props.penaltyAmount ?? 0);
   }
 
   get dueDate(): Date {
@@ -147,6 +167,9 @@ export class FeeAssignment {
       studentId: this.studentId,
       userId: this.userId,
       amount: this.amount,
+      penaltyAmount: this.penaltyAmount,
+      penaltyAppliedAt: this.penaltyAppliedAt,
+      totalAmount: this.totalAmount,
       dueDate: this.dueDate,
       status: this.status,
       refundStatus: this.refundStatus,

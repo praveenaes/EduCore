@@ -91,7 +91,12 @@ export const StudentFeesPage: React.FC = () => {
     }
   };
 
-  const getStatusBadge = (status: string, dueDate: string, refundStatus?: string) => {
+  const getStatusBadge = (
+    status: string,
+    dueDate: string,
+    refundStatus?: string,
+    penaltyAmount?: number
+  ) => {
     if (status === 'refunded' || refundStatus === 'approved') {
       return (
         <span className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold bg-purple-600 text-white shadow-xs">
@@ -110,6 +115,7 @@ export const StudentFeesPage: React.FC = () => {
     }
     const isPastDue = new Date(dueDate) < new Date() && status === 'pending';
     const displayStatus = isPastDue ? 'overdue' : status;
+    const hasPenalty = (penaltyAmount || 0) > 0;
 
     switch (displayStatus) {
       case 'completed':
@@ -123,7 +129,7 @@ export const StudentFeesPage: React.FC = () => {
         return (
           <span className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold bg-rose-600 text-white shadow-xs">
             <AlertCircle className="w-3.5 h-3.5 text-white" />
-            Overdue
+            {hasPenalty ? 'Overdue • Penalty Assigned' : 'Overdue'}
           </span>
         );
       case 'pending':
@@ -211,7 +217,7 @@ export const StudentFeesPage: React.FC = () => {
     }
   };
 
-  const pendingCount = fees.filter((f) => f.status === 'pending').length;
+  const pendingCount = fees.filter((f) => f.status === 'pending' || f.status === 'overdue').length;
   const completedCount = fees.filter((f) => f.status === 'completed').length;
 
   return (
@@ -334,7 +340,9 @@ export const StudentFeesPage: React.FC = () => {
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
           {fees.map((fee) => {
-            const isPending = fee.status === 'pending';
+            const isPayable = fee.status === 'pending' || fee.status === 'overdue';
+            const penaltyAmount = fee.penaltyAmount || 0;
+            const totalPayable = fee.totalAmount ?? fee.amount + penaltyAmount;
             return (
               <div
                 key={fee.id}
@@ -345,13 +353,25 @@ export const StudentFeesPage: React.FC = () => {
                     <h3 className="font-semibold text-neutral-800 text-base leading-snug">
                       {fee.title}
                     </h3>
-                    {getStatusBadge(fee.status, fee.dueDate, fee.refundStatus)}
+                    {getStatusBadge(fee.status, fee.dueDate, fee.refundStatus, fee.penaltyAmount)}
                   </div>
 
                   <div className="mt-4">
                     <span className="text-2xl font-bold text-neutral-900">
-                      {formatCurrency(fee.amount)}
+                      {formatCurrency(totalPayable)}
                     </span>
+                    {penaltyAmount > 0 && (
+                      <div className="mt-2 rounded-lg border border-rose-200 bg-rose-50/70 px-3 py-2 text-xs space-y-1">
+                        <div className="flex items-center justify-between text-neutral-600">
+                          <span>Base Fee</span>
+                          <span className="font-medium">{formatCurrency(fee.amount)}</span>
+                        </div>
+                        <div className="flex items-center justify-between text-rose-700 font-semibold">
+                          <span>Penalty Assigned</span>
+                          <span>+ {formatCurrency(penaltyAmount)}</span>
+                        </div>
+                      </div>
+                    )}
                   </div>
 
                   <div className="mt-4 bg-neutral-50 rounded-lg p-3 space-y-2 border border-neutral-200/60 text-xs text-neutral-600">
@@ -374,14 +394,18 @@ export const StudentFeesPage: React.FC = () => {
                 </div>
 
                 <div className="mt-5 pt-3 border-t border-neutral-100 flex items-center justify-between">
-                  {isPending ? (
+                  {isPayable ? (
                     <button
                       disabled={payingFeeId !== null}
                       onClick={() => handlePayNow(fee)}
                       className="w-full inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl font-bold text-sm text-white bg-blue-600 hover:bg-blue-700 shadow-md shadow-blue-600/25 active:scale-[0.98] transition-all cursor-pointer disabled:opacity-50"
                     >
                       <CreditCard className="w-4 h-4 text-white" />
-                      <span>{payingFeeId === fee.id ? 'Processing...' : 'Pay Now'}</span>
+                      <span>
+                        {payingFeeId === fee.id
+                          ? 'Processing...'
+                          : `Pay Now (${formatCurrency(totalPayable)})`}
+                      </span>
                     </button>
                   ) : (
                     <div

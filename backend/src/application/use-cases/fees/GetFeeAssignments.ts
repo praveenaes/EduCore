@@ -7,6 +7,7 @@ import {
 } from "@/domain/repositories/IFeeAssignmentRepository";
 import { IGetFeeAssignmentsUseCase } from "@/application/ports/use-cases/fees/IGetFeeAssignmentsUseCase";
 import { FeeAssignmentListResultDTO } from "@/application/dto/fees/feeDtos";
+import { FIXED_OVERDUE_PENALTY } from "@/domain/entities/FeeAssignment";
 
 @injectable()
 export class GetFeeAssignments implements IGetFeeAssignmentsUseCase {
@@ -19,6 +20,11 @@ export class GetFeeAssignments implements IGetFeeAssignmentsUseCase {
     filters: FeeAssignmentFilters,
     pagination: FeeAssignmentPagination
   ): Promise<FeeAssignmentListResultDTO> {
+    await this._feeRepo.applyOverduePenalties(FIXED_OVERDUE_PENALTY, {
+      studentId: filters.studentId,
+      userId: filters.userId,
+    });
+
     const result = await this._feeRepo.findAll(filters, pagination);
 
     return {
@@ -28,6 +34,9 @@ export class GetFeeAssignments implements IGetFeeAssignmentsUseCase {
         studentId: assignment.studentId,
         userId: assignment.userId,
         amount: assignment.amount,
+        penaltyAmount: assignment.penaltyAmount,
+        penaltyAppliedAt: assignment.penaltyAppliedAt,
+        totalAmount: assignment.totalAmount,
         dueDate: assignment.dueDate,
         status: assignment.status,
         refundStatus: assignment.refundStatus,

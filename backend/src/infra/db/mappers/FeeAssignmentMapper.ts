@@ -16,6 +16,8 @@ export interface IFeeAssignmentPersistenceInput {
       };
   userId?: Types.ObjectId | string | null;
   amount: number;
+  penaltyAmount?: number;
+  penaltyAppliedAt?: Date | null;
   dueDate: Date;
   status: PaymentStatus;
   remarks?: string | null;
@@ -61,6 +63,8 @@ export class FeeAssignmentMapper {
       studentId,
       userId,
       amount: doc.amount,
+      penaltyAmount: doc.penaltyAmount ?? 0,
+      penaltyAppliedAt: doc.penaltyAppliedAt ?? null,
       dueDate: doc.dueDate,
       status: doc.status,
       refundStatus: (doc as any).refundStatus || 'none',
@@ -80,6 +84,8 @@ export class FeeAssignmentMapper {
     studentId: Types.ObjectId;
     userId: Types.ObjectId | null;
     amount: number;
+    penaltyAmount: number;
+    penaltyAppliedAt: Date | null;
     dueDate: Date;
     status: PaymentStatus;
     remarks: string | null;
@@ -90,6 +96,8 @@ export class FeeAssignmentMapper {
       studentId: new Types.ObjectId(assignment.studentId),
       userId: assignment.userId ? new Types.ObjectId(assignment.userId) : null,
       amount: assignment.amount,
+      penaltyAmount: assignment.penaltyAmount ?? 0,
+      penaltyAppliedAt: assignment.penaltyAppliedAt ?? null,
       dueDate: assignment.dueDate,
       status: assignment.status,
       remarks: assignment.remarks || null,
@@ -102,6 +110,8 @@ export class FeeAssignmentMapper {
 
     if (assignment.title !== undefined) updateData.title = assignment.title;
     if (assignment.amount !== undefined) updateData.amount = assignment.amount;
+    if (assignment.penaltyAmount !== undefined) updateData.penaltyAmount = assignment.penaltyAmount;
+    if (assignment.penaltyAppliedAt !== undefined) updateData.penaltyAppliedAt = assignment.penaltyAppliedAt;
     if (assignment.dueDate !== undefined) updateData.dueDate = assignment.dueDate;
     if (assignment.status !== undefined) updateData.status = assignment.status;
     if ((assignment as any).refundStatus !== undefined) updateData.refundStatus = (assignment as any).refundStatus;

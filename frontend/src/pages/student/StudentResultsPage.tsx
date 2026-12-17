@@ -9,6 +9,10 @@ import {
   Calendar,
   Clock,
   Building2,
+  FolderKanban,
+  FlaskConical,
+  ClipboardCheck,
+  Award,
 } from 'lucide-react';
 import { Button } from '../../components/Button';
 import { EmptyState } from '../../components/EmptyState';
@@ -16,6 +20,47 @@ import { getMyResultsApi } from '../../services/assessmentResultService';
 import { ReportCardModal } from '../../features/assessments/components/ReportCardModal';
 import { calculateGrade } from '../../utils/gradeHelper';
 import type { AssessmentResult } from '../../types/assessmentResult';
+
+const getExamIconConfig = (assessmentName: string) => {
+  const name = assessmentName.toLowerCase();
+
+  if (name.includes('project') || name.includes('capstone') || name.includes('presentation')) {
+    return {
+      icon: <FolderKanban className="h-5 w-5" />,
+      containerClass: 'bg-purple-50 text-purple-600 dark:bg-purple-500/15 dark:text-purple-300',
+    };
+  }
+  if (name.includes('practical') || name.includes('lab') || name.includes('viva')) {
+    return {
+      icon: <FlaskConical className="h-5 w-5" />,
+      containerClass: 'bg-emerald-50 text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-300',
+    };
+  }
+  if (name.includes('unit') || name.includes('quiz') || name.includes('test')) {
+    return {
+      icon: <ClipboardCheck className="h-5 w-5" />,
+      containerClass: 'bg-amber-50 text-amber-600 dark:bg-amber-500/15 dark:text-amber-300',
+    };
+  }
+  if (
+    name.includes('main') ||
+    name.includes('final') ||
+    name.includes('level') ||
+    name.includes('annual') ||
+    name.includes('semester') ||
+    name.includes('mid')
+  ) {
+    return {
+      icon: <Award className="h-5 w-5" />,
+      containerClass: 'bg-brand-50 text-brand-600 dark:bg-blue-500/15 dark:text-blue-300',
+    };
+  }
+
+  return {
+    icon: <GraduationCap className="h-5 w-5" />,
+    containerClass: 'bg-brand-50 text-brand-600 dark:bg-blue-500/15 dark:text-blue-300',
+  };
+};
 
 export const StudentResultsPage: React.FC = () => {
   const [results, setResults] = useState<AssessmentResult[]>([]);
@@ -179,16 +224,18 @@ export const StudentResultsPage: React.FC = () => {
         />
       ) : (
         <div className="space-y-6">
-          {groupedResults.map((group) => (
+          {groupedResults.map((group) => {
+            const examIcon = getExamIconConfig(group.assessmentName);
+            return (
             <div
               key={group.assessmentId}
               className="bg-white rounded-2xl border border-neutral-200/80 shadow-xs overflow-hidden transition-all hover:shadow-md"
             >
               {/* Event card header */}
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between p-5 bg-neutral-50/70 border-b border-neutral-200/70 gap-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between p-5 bg-neutral-50/70 dark:bg-zinc-900/90 border-b border-neutral-200/70 gap-4">
                 <div className="flex items-center gap-3">
-                  <div className="h-10 w-10 rounded-xl bg-brand-50 flex items-center justify-center text-brand-600">
-                    <GraduationCap className="h-5 w-5" />
+                  <div className={`h-10 w-10 rounded-xl flex items-center justify-center ${examIcon.containerClass}`}>
+                    {examIcon.icon}
                   </div>
                   <div>
                     <div className="flex items-center gap-2.5 flex-wrap">
@@ -249,8 +296,8 @@ export const StudentResultsPage: React.FC = () => {
 
               {/* Subject scores & Timetable table */}
               <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs text-neutral-700">
-                  <thead className="bg-neutral-100/70 font-semibold text-neutral-600 uppercase tracking-wider">
+                <table className="w-full text-left text-xs text-neutral-700 dark:text-zinc-200">
+                  <thead className="bg-neutral-100/70 dark:bg-zinc-800/80 font-semibold text-neutral-600 dark:text-zinc-300 uppercase tracking-wider">
                     <tr>
                       <th className="px-5 py-3">Subject & Paper</th>
                       <th className="px-5 py-3">Date & Time</th>
@@ -425,7 +472,8 @@ export const StudentResultsPage: React.FC = () => {
                 )}
               </div>
             </div>
-          ))}
+            );
+          })}
         </div>
       )}
 

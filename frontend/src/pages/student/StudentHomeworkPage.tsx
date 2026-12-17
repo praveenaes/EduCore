@@ -148,31 +148,31 @@ export const StudentHomeworkPage: React.FC = () => {
     switch (status) {
       case 'verified':
         return (
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold text-emerald-800 border border-emerald-300 shadow-2xs">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-100 dark:bg-emerald-500/15 px-3 py-1 text-xs font-bold text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-500/30 shadow-2xs">
             <CheckCircle2 className="h-3.5 w-3.5" /> Verified
           </span>
         );
       case 'submitted':
         return (
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-blue-100 px-3 py-1 text-xs font-bold text-blue-800 border border-blue-300 shadow-2xs">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-blue-100 dark:bg-blue-500/15 px-3 py-1 text-xs font-bold text-blue-800 dark:text-blue-300 border border-blue-300 dark:border-blue-500/30 shadow-2xs">
             <Clock className="h-3.5 w-3.5" /> Submitted
           </span>
         );
       case 'redo':
         return (
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-200/90 px-3 py-1 text-xs font-bold text-amber-900 border border-amber-400 shadow-2xs">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-200/90 dark:bg-amber-500/20 px-3 py-1 text-xs font-bold text-amber-900 dark:text-amber-200 border border-amber-400 dark:border-amber-500/40 shadow-2xs">
             <RotateCcw className="h-3.5 w-3.5" /> Needs Redo
           </span>
         );
       case 'late':
         return (
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-rose-100 px-3 py-1 text-xs font-bold text-rose-800 border border-rose-300 shadow-2xs">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-rose-100 dark:bg-rose-500/15 px-3 py-1 text-xs font-bold text-rose-800 dark:text-rose-300 border border-rose-300 dark:border-rose-500/30 shadow-2xs">
             <AlertCircle className="h-3.5 w-3.5" /> Late
           </span>
         );
       default:
         return (
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-100 px-3 py-1 text-xs font-bold text-amber-800 border border-amber-300 shadow-2xs">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-100 dark:bg-amber-500/15 px-3 py-1 text-xs font-bold text-amber-800 dark:text-amber-300 border border-amber-300 dark:border-amber-500/30 shadow-2xs">
             <Clock className="h-3.5 w-3.5" /> Pending
           </span>
         );
@@ -215,11 +215,11 @@ export const StudentHomeworkPage: React.FC = () => {
               className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold capitalize transition cursor-pointer ${
                 statusFilter === tab.id
                   ? tab.id === 'pending'
-                    ? 'bg-amber-100 text-amber-900 border border-amber-300 shadow-2xs'
+                    ? 'bg-amber-100 text-amber-900 border border-amber-300 dark:bg-amber-500/20 dark:text-amber-200 dark:border-amber-500/40 shadow-2xs'
                     : tab.id === 'submitted'
-                    ? 'bg-blue-100 text-blue-900 border border-blue-300 shadow-2xs'
+                    ? 'bg-blue-100 text-blue-900 border border-blue-300 dark:bg-blue-500/20 dark:text-blue-200 dark:border-blue-500/40 shadow-2xs'
                     : tab.id === 'verified'
-                    ? 'bg-emerald-100 text-emerald-900 border border-emerald-300 shadow-2xs'
+                    ? 'bg-emerald-100 text-emerald-900 border border-emerald-300 dark:bg-emerald-500/20 dark:text-emerald-200 dark:border-emerald-500/40 shadow-2xs'
                     : 'bg-white text-neutral-800 shadow-2xs border border-neutral-200'
                   : 'text-neutral-500 hover:text-neutral-800'
               }`}
@@ -229,11 +229,11 @@ export const StudentHomeworkPage: React.FC = () => {
                 className={`rounded-full px-1.5 py-0.2 text-[10px] ${
                   statusFilter === tab.id
                     ? tab.id === 'pending'
-                      ? 'bg-amber-200/90 text-amber-900 font-bold'
+                      ? 'bg-amber-200/90 text-amber-900 dark:bg-amber-500/30 dark:text-amber-100 font-bold'
                       : tab.id === 'submitted'
-                      ? 'bg-blue-200/90 text-blue-900 font-bold'
+                      ? 'bg-blue-200/90 text-blue-900 dark:bg-blue-500/30 dark:text-blue-100 font-bold'
                       : tab.id === 'verified'
-                      ? 'bg-emerald-200/90 text-emerald-900 font-bold'
+                      ? 'bg-emerald-200/90 text-emerald-900 dark:bg-emerald-500/30 dark:text-emerald-100 font-bold'
                       : 'bg-neutral-100 text-neutral-700 font-bold'
                     : 'bg-neutral-200/60 text-neutral-500'
                 }`}
@@ -273,20 +273,20 @@ export const StudentHomeworkPage: React.FC = () => {
           onClick={() => setStatusFilter('pending')}
           className={`group rounded-2xl border p-4.5 text-left transition-all cursor-pointer ${
             statusFilter === 'pending'
-              ? 'border-amber-400 bg-linear-to-b from-amber-100/90 via-amber-50/60 to-white shadow-xs'
-              : 'border-amber-300/80 bg-linear-to-b from-amber-50/60 to-white hover:border-amber-400 hover:shadow-2xs'
+              ? 'border-amber-400 bg-linear-to-b from-amber-100/90 via-amber-50/60 to-white dark:border-amber-500/50 dark:from-amber-500/20 dark:via-amber-500/10 dark:to-zinc-900 shadow-xs'
+              : 'border-amber-300/80 bg-linear-to-b from-amber-50/60 to-white dark:border-amber-500/25 dark:from-amber-500/10 dark:to-zinc-900 hover:border-amber-400 dark:hover:border-amber-500/50 hover:shadow-2xs'
           }`}
         >
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-amber-900 uppercase tracking-wider">
+            <span className="text-xs font-bold text-amber-900 dark:text-amber-300 uppercase tracking-wider">
               Pending Action
             </span>
-            <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-amber-200/80 text-amber-800 shadow-2xs">
+            <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-amber-200/80 dark:bg-amber-500/20 text-amber-800 dark:text-amber-300 shadow-2xs">
               <Clock className="h-4 w-4" />
             </div>
           </div>
-          <p className="mt-2 text-2xl font-extrabold text-amber-800">{stats.pending}</p>
-          <p className="mt-0.5 text-xs text-amber-700/80 font-medium">Due or needs redo</p>
+          <p className="mt-2 text-2xl font-extrabold text-amber-800 dark:text-amber-200">{stats.pending}</p>
+          <p className="mt-0.5 text-xs text-amber-700/80 dark:text-amber-300/80 font-medium">Due or needs redo</p>
         </button>
 
         <button
@@ -294,20 +294,20 @@ export const StudentHomeworkPage: React.FC = () => {
           onClick={() => setStatusFilter('submitted')}
           className={`group rounded-2xl border p-4.5 text-left transition-all cursor-pointer ${
             statusFilter === 'submitted'
-              ? 'border-blue-400 bg-linear-to-b from-blue-100/90 via-blue-50/60 to-white shadow-xs'
-              : 'border-blue-300/80 bg-linear-to-b from-blue-50/60 to-white hover:border-blue-400 hover:shadow-2xs'
+              ? 'border-blue-400 bg-linear-to-b from-blue-100/90 via-blue-50/60 to-white dark:border-blue-500/50 dark:from-blue-500/20 dark:via-blue-500/10 dark:to-zinc-900 shadow-xs'
+              : 'border-blue-300/80 bg-linear-to-b from-blue-50/60 to-white dark:border-blue-500/25 dark:from-blue-500/10 dark:to-zinc-900 hover:border-blue-400 dark:hover:border-blue-500/50 hover:shadow-2xs'
           }`}
         >
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-blue-900 uppercase tracking-wider">
+            <span className="text-xs font-bold text-blue-900 dark:text-blue-300 uppercase tracking-wider">
               Submitted
             </span>
-            <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-blue-200/80 text-blue-800 shadow-2xs">
+            <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-blue-200/80 dark:bg-blue-500/20 text-blue-800 dark:text-blue-300 shadow-2xs">
               <Upload className="h-4 w-4" />
             </div>
           </div>
-          <p className="mt-2 text-2xl font-extrabold text-blue-800">{stats.submitted}</p>
-          <p className="mt-0.5 text-xs text-blue-700/80 font-medium">Awaiting teacher review</p>
+          <p className="mt-2 text-2xl font-extrabold text-blue-800 dark:text-blue-200">{stats.submitted}</p>
+          <p className="mt-0.5 text-xs text-blue-700/80 dark:text-blue-300/80 font-medium">Awaiting teacher review</p>
         </button>
 
         <button
@@ -315,20 +315,20 @@ export const StudentHomeworkPage: React.FC = () => {
           onClick={() => setStatusFilter('verified')}
           className={`group rounded-2xl border p-4.5 text-left transition-all cursor-pointer ${
             statusFilter === 'verified'
-              ? 'border-emerald-400 bg-linear-to-b from-emerald-100/90 via-emerald-50/60 to-white shadow-xs'
-              : 'border-emerald-300/80 bg-linear-to-b from-emerald-50/60 to-white hover:border-emerald-400 hover:shadow-2xs'
+              ? 'border-emerald-400 bg-linear-to-b from-emerald-100/90 via-emerald-50/60 to-white dark:border-emerald-500/50 dark:from-emerald-500/20 dark:via-emerald-500/10 dark:to-zinc-900 shadow-xs'
+              : 'border-emerald-300/80 bg-linear-to-b from-emerald-50/60 to-white dark:border-emerald-500/25 dark:from-emerald-500/10 dark:to-zinc-900 hover:border-emerald-400 dark:hover:border-emerald-500/50 hover:shadow-2xs'
           }`}
         >
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-emerald-900 uppercase tracking-wider">
+            <span className="text-xs font-bold text-emerald-900 dark:text-emerald-300 uppercase tracking-wider">
               Verified
             </span>
-            <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-emerald-200/80 text-emerald-800 shadow-2xs">
+            <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-emerald-200/80 dark:bg-emerald-500/20 text-emerald-800 dark:text-emerald-300 shadow-2xs">
               <CheckCircle2 className="h-4 w-4" />
             </div>
           </div>
-          <p className="mt-2 text-2xl font-extrabold text-emerald-800">{stats.verified}</p>
-          <p className="mt-0.5 text-xs text-emerald-700/80 font-medium">Completed & checked</p>
+          <p className="mt-2 text-2xl font-extrabold text-emerald-800 dark:text-emerald-200">{stats.verified}</p>
+          <p className="mt-0.5 text-xs text-emerald-700/80 dark:text-emerald-300/80 font-medium">Completed & checked</p>
         </button>
       </div>
 
